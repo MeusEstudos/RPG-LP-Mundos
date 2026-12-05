@@ -2,7 +2,7 @@
 
 Um universo em que as linguagens de programação são personagens. Cada uma tem personalidade, habilidades, forças e fraquezas inspiradas nas suas características técnicas e nos seus usos reais. As batalhas são problemas de verdade do mundo da programação, e só avança quem aprende, entende o código e resolve o desafio.
 
-**Jogar:** https://meusestudos.github.io/RPG-Linguagem-de-Programas/
+**Jogar:** https://meusestudos.github.io/RPG-LP-Mundos/
 
 PWA de RPG 3D low-poly, **offline-first**, feito para arte-educação em programação. Um projeto **Arte & Tecnologia**.
 
@@ -72,7 +72,7 @@ Requer Node.js 20 ou mais recente.
 
 ```bash
 npm install
-npm run dev       # servidor de desenvolvimento em http://localhost:5173/RPG-Linguagem-de-Programas/
+npm run dev       # servidor de desenvolvimento em http://localhost:5173/RPG-LP-Mundos/
 npm run build     # gera a pasta dist/ (com manifest.json e sw.js)
 npm run preview   # serve o build para testar o modo offline/PWA
 ```
@@ -84,7 +84,7 @@ Para servir na raiz de um domínio próprio, use `BASE_PATH=/ npm run build`.
 1. Envie o código para a branch `main` do repositório.
 2. No GitHub, abra **Settings → Pages** e, em **Build and deployment → Source**, escolha **GitHub Actions** (só na primeira vez).
 3. O workflow `.github/workflows/deploy.yml` roda a cada push na `main`: instala, faz o build com o base path do repositório e publica `dist/`.
-4. O jogo fica em `https://<usuario-ou-org>.github.io/RPG-Linguagem-de-Programas/`.
+4. O jogo fica em `https://<usuario-ou-org>.github.io/RPG-LP-Mundos/`.
 
 ## Criar novos roteiros (Grimório do Mestre)
 

@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Base path do GitHub Pages: https://<usuario>.github.io/RPG-Linguagem-de-Programas/
+// Base path do GitHub Pages: https://<usuario>.github.io/RPG-LP-Mundos/
 // Pode ser sobrescrito com a variável de ambiente BASE_PATH (ex.: "/" para domínio próprio).
-const base = process.env.BASE_PATH ?? '/RPG-Linguagem-de-Programas/';
+const base = process.env.BASE_PATH ?? '/RPG-LP-Mundos/';
 
 export default defineConfig({
   base,
