@@ -91,6 +91,8 @@ export function openGrimoire() {
           <li><code>title</code>, <code>mapId</code> (<code>floresta</code> | <code>arquipelago</code> | <code>cidadela</code>), <code>intro</code> (lista de falas), <code>outro</code>, <code>lore</code> (cubos de dados).</li>
           <li><code>encounters[]</code>: <code>enemy</code> {name, hp, attack, color, shape}, <code>intro</code>, <code>challenges[]</code>, <code>lesson</code> {event, practice}, <code>skills[]</code>.</li>
           <li><code>challenges[]</code>: <code>tag</code> (${Object.keys(TAGS).join(', ')}), <code>prompt</code>, <code>language</code>, <code>code</code>, <code>options[]</code>, <code>answer</code> (índice da correta, a partir de 0), <code>hint</code>, <code>explanation</code>.</li>
+          <li>Perfil infantil (até 15 anos): use <code>kidsChallenges[]</code> no encontro (mesmo formato de <code>challenges</code>) e <code>lesson.kidsPractice</code>. Sem eles, as crianças recebem as perguntas de <code>challenges</code>.</li>
+          <li>Cada pergunta é feita uma só vez por partida. Recomenda-se 3 perguntas por encontro.</li>
           <li>As tags ativam forças e fraquezas dos personagens (ex.: <code>memory</code> favorece Valkyrie Ferrum, <code>async</code> favorece Kaito, <code>types</code> pune Pyra sem Type Hints).</li>
         </ul>
       </details>
@@ -106,6 +108,7 @@ export function openGrimoire() {
         <label>Descrição<textarea name="description" rows="2"></textarea></label>
         <label>Falas de abertura do Mestre (uma por linha)<textarea name="intro" rows="3"></textarea></label>
         <label>Fala de encerramento<input name="outro"></label>
+        <p class="small muted">Os roteiros criados aqui aparecem para todos os perfis. Escreva as perguntas numa linguagem que a faixa etária do seu público entenda. Para ter versões separadas para crianças, exporte o JSON e acrescente <code>kidsChallenges</code>.</p>
         <div id="enc-list">${encounterFields(0)}</div>
         <div class="row">
           <button type="button" class="btn ghost" id="add-enc">＋ Adicionar encontro</button>

@@ -38,6 +38,15 @@ export class World extends EventTarget {
     const h = this.container.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
+    // Em tela retrato (celular em pé), mantém um campo de visão horizontal confortável
+    // e afasta a câmera: sem isso o mundo fica "colado" na tela e os brilhos lavam a imagem.
+    if (this.camera.aspect < 1) {
+      const hFov = THREE.MathUtils.degToRad(68);
+      this.camera.fov = Math.min(88, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hFov / 2) / this.camera.aspect)));
+      this.distance = Math.max(this.distance, 10.5);
+    } else {
+      this.camera.fov = 60;
+    }
     this.camera.updateProjectionMatrix();
   }
 
@@ -59,7 +68,8 @@ export class World extends EventTarget {
     const sun = new THREE.DirectionalLight(L.sun, L.intensity);
     sun.position.set(...L.sunPos);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    const mobile = window.matchMedia?.('(pointer: coarse)').matches;
+    sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
     sun.shadow.bias = -0.0005;
     this.sun = sun;
@@ -121,6 +131,47 @@ export class World extends EventTarget {
       this.timer.reset();
       this.renderer.setAnimationLoop(() => this.tick());
     }
+  }
+
+  /** Estado do jogador para salvar a partida. */
+  getPlayerState() {
+    if (!this.body) return null;
+    const p = this.body.position;
+    return {
+      pos: [p.x, p.y, p.z],
+      checkpoint: this.checkpoint.toArray(),
+      yaw: this.yaw,
+      cubesTaken: this.cubes.filter((c) => c.taken).map((c) => c.index),
+    };
+  }
+
+  /** Restaura uma partida salva: posição, inimigos derrotados e cubos coletados. */
+  restoreState(saved, defeatedIds = []) {
+    defeatedIds.forEach((id) => {
+      const e = this.enemies.find((x) => x.encounter.id === id);
+      if (!e || e.defeated) return;
+      e.defeated = true;
+      this.world.removeBody(e.body);
+      this.scene.remove(e.anchor);
+    });
+    if (!saved) return;
+    (saved.cubesTaken || []).forEach((i) => {
+      const c = this.cubes.find((x) => x.index === i);
+      if (c && !c.taken) {
+        c.taken = true;
+        this.scene.remove(c.mesh);
+      }
+    });
+    if (saved.pos) {
+      this.body.position.set(saved.pos[0], saved.pos[1] + 0.3, saved.pos[2]);
+      this.body.velocity.set(0, 0, 0);
+    }
+    if (saved.checkpoint) this.checkpoint.fromArray(saved.checkpoint);
+    if (typeof saved.yaw === 'number') this.yaw = saved.yaw;
+    // não dispara uma batalha imediatamente ao voltar
+    this.enemies.forEach((e) => (e.cooldown = 1.5));
+    this._look = null;
+    this.updateCamera(1);
   }
 
   setPortalActive(on) {

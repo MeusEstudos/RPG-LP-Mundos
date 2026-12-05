@@ -257,3 +257,47 @@ pre.code code { background: none; color: #e9e4ff; padding: 0; font-size: inherit
   .b-portrait svg { width: 46px; }
   .battle-panel { max-height: 70vh; padding: 0.7rem; }
 }
+
+/* Perfis */
+.who { width: min(820px, 100%); text-align: center; }
+.who h2 { margin: 0 0 0.8rem; font-size: 1.3rem; }
+.profiles { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
+.profile-chip { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; width: 132px; padding: 0.8rem 0.5rem; border-radius: 16px; border: 2px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+.profile-chip:hover, .profile-chip:focus-visible { transform: translateY(-3px); border-color: var(--c, var(--mint)); outline: none; }
+.profile-chip.active { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
+.profile-chip .avatar { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; font-weight: 900; color: var(--ink); background: var(--c, #3a2f7a); }
+.profile-chip.new .avatar { background: transparent; border: 2px dashed var(--line); color: var(--mint); }
+.pc-name { font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-age { font-size: 0.75rem; color: var(--muted); }
+fieldset.age { border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem 0.8rem 0.8rem; margin: 0.6rem 0 1rem; }
+fieldset.age legend { color: var(--gold); padding: 0 0.3rem; }
+.age-opt { display: flex; gap: 0.6rem; align-items: flex-start; color: var(--text); padding: 0.5rem; border-radius: 10px; cursor: pointer; }
+.age-opt:has(input:checked) { background: rgba(124, 247, 212, 0.1); }
+.age-opt input { width: auto; margin-top: 0.3rem; }
+.age-opt small { color: var(--muted); }
+.kid-blurb { background: rgba(255, 211, 107, 0.1); border-left: 3px solid var(--gold); padding: 0.5rem 0.7rem; border-radius: 0 8px 8px 0; font-size: 0.92rem; line-height: 1.45; }
+
+/* Confirmação */
+.confirm h2 { margin: 0 0 0.5rem; }
+.confirm p { color: var(--muted); line-height: 1.5; }
+.row.end { justify-content: flex-end; }
+.btn.danger-solid { background: #c2405a; border-color: #ff8fa3; }
+
+/* Ranking e histórico */
+table.rank { width: 100%; border-collapse: collapse; margin-top: 0.4rem; }
+table.rank th { text-align: left; font-size: 0.78rem; color: var(--muted); font-weight: 600; padding: 0.4rem; border-bottom: 1px solid var(--line); }
+table.rank td { padding: 0.55rem 0.4rem; border-bottom: 1px solid rgba(157, 130, 255, 0.15); }
+table.rank tr.me td { background: rgba(124, 247, 212, 0.08); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.45rem; vertical-align: middle; }
+ul.history { list-style: none; padding: 0; margin: 0.4rem 0; display: flex; flex-direction: column; gap: 0.45rem; }
+ul.history li { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(13, 11, 30, 0.45); }
+ul.history .score { font-weight: 800; color: var(--gold); white-space: nowrap; }
+.chip.gold { background: rgba(255, 211, 107, 0.16); color: var(--gold); border-color: rgba(255, 211, 107, 0.4); }
+.big-score { font-size: 1.8rem; font-weight: 900; color: var(--gold); margin: 0.3rem 0; }
+.hud-info strong small { font-weight: 400; color: var(--muted); }
+
+/* Perfil infantil: textos maiores e mais espaçados */
+.kids .ch-prompt { font-size: 1.22rem; line-height: 1.45; }
+.kids .opt { font-size: 1.05rem; padding: 0.8rem 0.9rem; }
+.kids .explain { font-size: 1.04rem; line-height: 1.6; }
+.kids .hint { font-size: 1rem; }

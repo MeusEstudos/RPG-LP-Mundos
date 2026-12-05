@@ -4,7 +4,11 @@ import { registerSW } from 'virtual:pwa-register';
 import { CHARACTERS, CHARACTER_LIST } from './data/characters.js';
 import { PORTFOLIO_DESCRIPTION, PORTFOLIO_URL, PROJECT_SUMMARY } from './data/project.js';
 import { campaignsForMap, getCampaign, TAGS } from './engine/campaigns.js';
-import { GameMaster, loadProgress } from './engine/gameMaster.js';
+import { GameMaster, POINTS } from './engine/gameMaster.js';
+import {
+  AGE_GROUPS, listProfiles, currentProfile, setCurrentProfile, createProfile, deleteProfile,
+  loadSession, saveSession, ranking, topPlays, profileHistory, completedCampaigns,
+} from './engine/profiles.js';
 import { MAPS } from './data/maps.js';
 import { portrait, enemyPortrait, masterIcon } from './ui/portraits.js';
 import { $, $$, el, esc, inlineCode, highlight, openModal, topModal, toast } from './ui/dom.js';
@@ -17,15 +21,20 @@ const gm = new GameMaster();
 let world = null; // carregado sob demanda (Three.js + cannon-es)
 let worldModule = null;
 let deferredInstall = null;
+const LAST_SCREEN_KEY = 'rpg-ldp:last-screen';
 
 const state = {
-  playerName: localStorage.getItem('rpg-ldp:name') || '',
-  characterId: localStorage.getItem('rpg-ldp:character') || null,
+  profile: currentProfile(),
+  screen: 'title',
+  characterId: null,
   mapId: null,
   campaignId: null,
   inBattle: false,
   paused: false,
 };
+
+const isKids = () => state.profile?.ageGroup === 'kids';
+const loadWorldModule = () => (worldModule ? Promise.resolve(worldModule) : import('./world/World.js').then((m) => (worldModule = m)));
 
 // ───────────────────────── PWA ─────────────────────────
 registerSW({
@@ -40,6 +49,106 @@ window.addEventListener('beforeinstallprompt', (e) => {
   $('#install-btn')?.removeAttribute('hidden');
 });
 
+// ───────────────────────── Salvar e retomar ─────────────────────────
+// Cada perfil guarda a última tela e a partida em andamento. Ao reabrir o app,
+// o jogo volta exatamente para onde a pessoa estava.
+function persist() {
+  if (!state.profile) return;
+  const inGame = state.screen === 'game' && gm.run && !gm.run.finishedAt;
+  saveSession(state.profile.id, {
+    screen: state.screen === 'game' && !inGame ? 'maps' : state.screen,
+    characterId: state.characterId,
+    mapId: state.mapId,
+    campaignId: state.campaignId,
+    run: inGame ? gm.serialize() : null,
+    world: inGame && world?.scene ? world.getPlayerState() : null,
+  });
+}
+
+function setScreen(name) {
+  state.screen = name;
+  localStorage.setItem(LAST_SCREEN_KEY, name === 'title' ? 'title' : 'profile');
+  // a tela inicial é compartilhada: não sobrescreve a sessão salva do perfil
+  if (name !== 'title') persist();
+}
+
+gm.addEventListener('change', () => state.screen === 'game' && persist());
+setInterval(() => state.screen === 'game' && !state.paused && persist(), 3000);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && persist());
+window.addEventListener('pagehide', persist);
+
+// ───────────────────────── Confirmação de saída ─────────────────────────
+// 1) Fechar/recarregar a aba durante uma partida: aviso nativo do navegador.
+window.addEventListener('beforeunload', (e) => {
+  persist();
+  if (state.screen === 'game' && gm.run && !gm.run.finishedAt) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+// 2) Botão "voltar" do celular / navegador: janela perguntando se deseja sair.
+let leaving = false;
+history.pushState({ rpg: true }, '');
+window.addEventListener('popstate', async () => {
+  if (leaving) return;
+  const t = topModal();
+  if (t?.dismissable && !t.exitConfirm) {
+    t.close();
+    history.pushState({ rpg: true }, '');
+    return;
+  }
+  if (t?.exitConfirm) {
+    history.pushState({ rpg: true }, '');
+    return;
+  }
+  const ok = await confirmDialog({
+    title: 'Deseja sair do jogo?',
+    text: 'Seu progresso fica salvo neste aparelho. Quando voltar, você continua de onde parou.',
+    yes: 'Sair do jogo',
+    no: 'Continuar jogando',
+  });
+  if (ok) {
+    persist();
+    leaving = true;
+    history.back();
+  } else {
+    history.pushState({ rpg: true }, '');
+  }
+});
+
+/** Janela de confirmação. Resolve true (sim) ou false (não). */
+function confirmDialog({ title, text, yes = 'Sim', no = 'Cancelar', danger = false }) {
+  return new Promise((resolve) => {
+    const wasPaused = state.paused;
+    if (state.screen === 'game' && !wasPaused) pauseWorld(true);
+    let answer = false;
+    const m = openModal(
+      `<div class="confirm">
+        <h2>${esc(title)}</h2>
+        <p>${esc(text)}</p>
+        <div class="row end">
+          <button class="btn ghost" data-no>${esc(no)}</button>
+          <button class="btn ${danger ? 'danger-solid' : 'primary'}" data-yes>${esc(yes)}</button>
+        </div>
+      </div>`,
+      {
+        onClose: () => {
+          if (state.screen === 'game' && !wasPaused && !answer) pauseWorld(false);
+          resolve(answer);
+        },
+      }
+    );
+    m.exitConfirm = true;
+    $('[data-no]', m.root).addEventListener('click', () => m.close());
+    $('[data-yes]', m.root).addEventListener('click', () => {
+      answer = true;
+      m.close();
+    });
+    $('[data-no]', m.root).focus();
+  });
+}
+
 // ───────────────────────── Telas ─────────────────────────
 function screen(html, cls = '') {
   app.innerHTML = '';
@@ -49,8 +158,18 @@ function screen(html, cls = '') {
   return s;
 }
 
+function profileChip(p, active) {
+  return `<button class="profile-chip ${active ? 'active' : ''}" data-profile="${p.id}" style="--c:${p.color}">
+    <span class="avatar">${esc(p.name.slice(0, 1).toUpperCase())}</span>
+    <span class="pc-name">${esc(p.name)}</span>
+    <span class="pc-age">${AGE_GROUPS[p.ageGroup].icon} ${esc(AGE_GROUPS[p.ageGroup].short)}</span>
+  </button>`;
+}
+
 function showTitle() {
   stopWorld();
+  setScreen('title');
+  const profiles = listProfiles();
   const s = screen(
     `
     <div class="title-card">
@@ -59,26 +178,26 @@ function showTitle() {
       <h1>Linguagem de <span>Programas</span></h1>
       <p class="tagline">${esc(PROJECT_SUMMARY)}</p>
     </div>
-    <div class="title-form">
-      <label for="player-name">Como o Mestre deve chamar você?</label>
-      <input id="player-name" maxlength="40" placeholder="Seu nome (vai no certificado)" value="${esc(state.playerName)}" autocomplete="name">
-      <button class="btn primary big" id="play">▶ Começar jornada</button>
+    <section class="who">
+      <h2>Quem está jogando?</h2>
+      <div class="profiles">
+        ${profiles.map((p) => profileChip(p, p.id === state.profile?.id)).join('')}
+        <button class="profile-chip new" id="new-profile"><span class="avatar">＋</span><span class="pc-name">Novo jogador</span><span class="pc-age">crie seu perfil</span></button>
+      </div>
       <div class="row center">
+        <button class="btn ghost" id="ranking">🏆 Ranking e histórico</button>
         <button class="btn ghost" id="grimoire">📖 Grimório do Mestre</button>
         <button class="btn ghost" id="about">✦ Sobre o projeto</button>
         <button class="btn ghost" id="install-btn" ${deferredInstall ? '' : 'hidden'}>⤓ Instalar app</button>
       </div>
-    </div>
+    </section>
     <div class="title-cast">${CHARACTER_LIST.map((c) => `<div class="cast" style="--c:${c.color}">${portrait(c.id, 'happy')}<span>${esc(c.name)}</span></div>`).join('')}</div>
     <footer class="credits">Um projeto <strong>Arte &amp; Tecnologia</strong></footer>`,
     'title-screen'
   );
-  $('#play', s).addEventListener('click', () => {
-    state.playerName = $('#player-name', s).value.trim();
-    localStorage.setItem('rpg-ldp:name', state.playerName);
-    showCharacters();
-  });
-  $('#player-name', s).addEventListener('keydown', (e) => e.key === 'Enter' && $('#play', s).click());
+  $$('[data-profile]', s).forEach((b) => b.addEventListener('click', () => enterProfile(b.dataset.profile)));
+  $('#new-profile', s).addEventListener('click', () => openNewProfile());
+  $('#ranking', s).addEventListener('click', openRanking);
   $('#grimoire', s).addEventListener('click', () => openGrimoire());
   $('#about', s).addEventListener('click', openAbout);
   $('#install-btn', s).addEventListener('click', async () => {
@@ -88,35 +207,81 @@ function showTitle() {
     deferredInstall = null;
     $('#install-btn', s).hidden = true;
   });
+  // pré-carrega o mundo 3D enquanto a pessoa escolhe (entrada mais rápida no mapa, inclusive no celular)
+  setTimeout(() => loadWorldModule().catch(() => {}), 1500);
+}
+
+function openNewProfile() {
+  const m = openModal(
+    `<header class="modal-head"><h2>Novo jogador</h2><button class="icon-btn" data-close aria-label="Fechar">✕</button></header>
+     <form id="np-form">
+       <label>Nome (vai no ranking e no certificado)<input name="name" maxlength="40" required placeholder="Seu nome" autocomplete="off"></label>
+       <fieldset class="age">
+         <legend>Idade</legend>
+         <label class="age-opt"><input type="radio" name="age" value="kids" checked><span>🧒 <b>Até 15 anos</b><br><small>Perguntas com explicações passo a passo, dicas automáticas e bugs mais fraquinhos.</small></span></label>
+         <label class="age-opt"><input type="radio" name="age" value="teen"><span>🧑‍💻 <b>16 anos ou mais</b><br><small>Desafios técnicos com código real.</small></span></label>
+       </fieldset>
+       <button class="btn primary big" type="submit">Criar e jogar ▸</button>
+     </form>`
+  );
+  $('#np-form', m.root).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const p = createProfile(f.name.value, f.age.value);
+    m.close();
+    toast(`Olá, ${esc(p.name)}!`);
+    enterProfile(p.id);
+  });
+}
+
+/** Seleciona um perfil e volta para a tela onde ele parou. */
+async function enterProfile(id) {
+  setCurrentProfile(id);
+  state.profile = currentProfile();
+  document.body.classList.toggle('kids', isKids());
+  const s = loadSession(id);
+  state.characterId = s?.characterId ?? null;
+  state.mapId = s?.mapId ?? null;
+  state.campaignId = s?.campaignId ?? null;
+  if (s?.screen === 'game' && s.run) return resumeGame(s);
+  if (s?.screen === 'maps' && state.characterId) return showMaps();
+  return showCharacters();
 }
 
 function sheet(c) {
+  const kids = isKids() && c.kids;
+  const strengths = kids ? c.kids.strengths : c.strengths;
+  const weaknesses = kids ? c.kids.weaknesses : c.weaknesses;
   return `
     <article class="sheet" style="--c:${c.color};--a:${c.accent}" data-id="${c.id}" tabindex="0">
       <div class="sheet-art">${portrait(c.id, 'determined')}</div>
       <div class="sheet-body">
         <h3>${esc(c.name)} <small>${esc(c.title)}</small></h3>
         <span class="lang-badge">${esc(c.language)}</span>
+        ${kids ? `<p class="kid-blurb">${esc(c.kids.blurb)}</p>` : ''}
         <p class="persona">${esc(c.personality)}</p>
         <div class="stats">
           <span title="Vida">❤ ${c.stats.hp}</span><span title="Ataque">⚔ ${c.stats.attack}</span>
           <span title="Velocidade no mapa">➶ ${Math.round(c.stats.speed * 100)}%</span><span title="Pulo">⤒ ${Math.round(c.stats.jump * 100)}%</span>
         </div>
-        <h4 class="good">Forças</h4><ul>${c.strengths.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
-        <h4 class="bad">Fraquezas</h4><ul>${c.weaknesses.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+        <h4 class="good">${kids ? 'É ótima em' : 'Forças'}</h4><ul>${strengths.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+        <h4 class="bad">${kids ? 'Tem dificuldade em' : 'Fraquezas'}</h4><ul>${weaknesses.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
         <h4>Habilidades</h4><ul class="abilities">${c.abilities.map((a) => `<li><b>${a.icon} ${esc(a.name)}</b>: ${esc(a.desc)}</li>`).join('')}</ul>
+        ${kids ? `<details class="small"><summary>Ver a ficha técnica completa</summary><ul>${c.strengths.concat(c.weaknesses).map((s) => `<li>${esc(s)}</li>`).join('')}</ul></details>` : ''}
       </div>
       <button class="btn primary choose">Escolher ${esc(c.name.split(' ')[0])}</button>
     </article>`;
 }
 
 function showCharacters() {
+  stopWorld();
+  setScreen('chars');
   const s = screen(
     `
     <header class="screen-head">
-      <button class="btn ghost" id="back">← Voltar</button>
-      <h2>Escolha sua linguagem-personagem</h2>
-      <p class="muted">Cada ficha espelha características reais da linguagem: escolha pelos trade-offs, não só pelo visual.</p>
+      <button class="btn ghost" id="back">← Jogadores</button>
+      <h2>${esc(state.profile.name)}, escolha sua linguagem-personagem</h2>
+      <p class="muted">${isKids() ? 'Cada personagem é uma linguagem de programação de verdade. Leia o que cada uma faz bem e escolha a sua!' : 'Cada ficha espelha características reais da linguagem: escolha pelos trade-offs, não só pelo visual.'}</p>
     </header>
     <div class="sheets">${CHARACTER_LIST.map(sheet).join('')}</div>`,
     'char-screen'
@@ -125,7 +290,6 @@ function showCharacters() {
   $$('.sheet', s).forEach((card) => {
     const pick = () => {
       state.characterId = card.dataset.id;
-      localStorage.setItem('rpg-ldp:character', state.characterId);
       showMaps();
     };
     $('.choose', card).addEventListener('click', pick);
@@ -134,14 +298,17 @@ function showCharacters() {
 }
 
 function showMaps() {
-  const progress = loadProgress().completed || {};
+  stopWorld();
+  if (!state.characterId) return showCharacters();
+  setScreen('maps');
+  const done = completedCampaigns(state.profile.id);
   const c = CHARACTERS[state.characterId];
   const s = screen(
     `
     <header class="screen-head">
       <button class="btn ghost" id="back">← Personagens</button>
       <h2>Escolha o mapa</h2>
-      <p class="muted">Jogando com <strong>${esc(c.name)}</strong> (${esc(c.language)}). Cada mapa tem um roteiro oficial e pode receber roteiros do Grimório.</p>
+      <p class="muted">${esc(state.profile.name)} jogando com <strong>${esc(c.name)}</strong> (${esc(c.language)}). Cada mapa tem um roteiro oficial e pode receber roteiros do Grimório.</p>
     </header>
     <div class="maps">
       ${Object.values(MAPS)
@@ -156,7 +323,7 @@ function showMaps() {
               <p>${esc(m.blurb)}</p>
               <label class="small">Roteiro
                 <select class="camp-select">${camps
-                  .map((cp) => `<option value="${esc(cp.id)}">${progress[cp.id] ? '✔ ' : ''}${esc(cp.title)}${cp.builtin ? '' : ' (Grimório)'}</option>`)
+                  .map((cp) => `<option value="${esc(cp.id)}" ${cp.id === state.campaignId ? 'selected' : ''}>${done.has(cp.id) ? '✔ ' : ''}${esc(cp.title)}${cp.builtin ? '' : ' (Grimório)'}</option>`)
                   .join('')}</select>
               </label>
               <p class="camp-desc small muted"></p>
@@ -166,10 +333,11 @@ function showMaps() {
         })
         .join('')}
     </div>
-    <div class="row center"><button class="btn ghost" id="grimoire">📖 Grimório do Mestre</button></div>`,
+    <div class="row center"><button class="btn ghost" id="ranking">🏆 Ranking e histórico</button><button class="btn ghost" id="grimoire">📖 Grimório do Mestre</button></div>`,
     'map-screen'
   );
   $('#back', s).addEventListener('click', showCharacters);
+  $('#ranking', s).addEventListener('click', openRanking);
   $('#grimoire', s).addEventListener('click', () => {
     const m = openGrimoire();
     const obs = new MutationObserver(() => {
@@ -208,43 +376,81 @@ function mapArt(id) {
 }
 
 // ───────────────────────── Jogo ─────────────────────────
-async function startGame(mapId, campaignId) {
-  const campaign = getCampaign(campaignId);
-  const character = CHARACTERS[state.characterId];
-  state.mapId = mapId;
-  state.campaignId = campaignId;
+async function prepareWorld(mapId) {
   screen(`<div class="loading"><div class="spinner"></div><p>O Mestre está preparando ${esc(MAPS[mapId].name)}...</p></div>`);
-  if (!worldModule) worldModule = await import('./world/World.js');
+  await loadWorldModule();
   if (!world) {
     world = new worldModule.World(gameEl);
     world.addEventListener('encounter', (e) => startBattle(e.detail));
     world.addEventListener('cube', (e) => {
       const lore = gm.collectLore(e.detail);
-      if (lore) narrate(`Cubo de dados "${lore.title}": ${lore.text}`, 'happy', 7000);
+      if (lore) narrate(`Cubo de dados "${lore.title}" (+${POINTS.cube} pontos): ${lore.text}`, 'happy', 7000);
       updateHud();
     });
     world.addEventListener('portal', finishCampaign);
-    world.addEventListener('fall', () => gm.onFall());
+    world.addEventListener('fall', () => {
+      gm.onFall();
+      persist();
+    });
   }
   gameEl.classList.add('active');
+}
+
+async function startGame(mapId, campaignId) {
+  const campaign = getCampaign(campaignId);
+  const character = CHARACTERS[state.characterId];
+  state.mapId = mapId;
+  state.campaignId = campaignId;
+  await prepareWorld(mapId);
   world.load(mapId, campaign, character);
   world.resize();
-  gm.start(campaign, character, state.playerName);
+  gm.start(campaign, character, state.profile);
+  setScreen('game');
   buildHud();
   world.paused = true;
+  state.paused = true;
   await introSequence(campaign);
+  state.paused = false;
   world.paused = false;
+  persist();
+}
+
+/** Retoma uma partida salva (após fechar o app ou trocar de jogador). */
+async function resumeGame(session) {
+  const campaign = getCampaign(session.campaignId);
+  const character = CHARACTERS[session.characterId];
+  if (!campaign || !character || !session.run) return showMaps();
+  state.characterId = character.id;
+  state.mapId = session.mapId || campaign.mapId;
+  state.campaignId = campaign.id;
+  await prepareWorld(state.mapId);
+  world.load(state.mapId, campaign, character);
+  world.resize();
+  gm.restore(session.run, campaign, character);
+  world.restoreState(session.world, [...gm.run.defeated]);
+  if (gm.isComplete()) world.setPortalActive(true);
+  setScreen('game');
+  buildHud();
+  narrate(`Bem-vindo de volta, ${state.profile.name}! Continuando de onde você parou.`, 'happy', 4000);
 }
 
 function stopWorld() {
   document.body.classList.remove('in-battle');
   state.inBattle = false;
+  state.paused = false;
   if (world) {
     world.paused = true;
     world.dispose(false);
     world.scene = null;
   }
+  gsap.set(gameEl, { clearProps: 'filter' });
   gameEl.classList.remove('active');
+}
+
+/** Encerra a partida atual (registrando no histórico) e vai para outra tela. */
+function abandonRun() {
+  if (gm.run && !gm.run.finishedAt) gm.record(false);
+  gm.run = null;
 }
 
 let narrateTimer = null;
@@ -263,7 +469,9 @@ function narrate(text, mood = 'neutral', ms = 4500) {
 
 function introSequence(campaign) {
   return new Promise((resolve) => {
-    const lines = [...campaign.intro, 'Controles: WASD ou setas para andar, Espaço para pular, arraste o mouse (ou Q/E) para girar a câmera. No celular, use o joystick.'];
+    const controls = 'Controles: WASD ou setas para andar, Espaço para pular, arraste o mouse (ou Q/E) para girar a câmera. No celular, use o joystick e o botão de pulo.';
+    const kidsExtra = 'Dica: em cada batalha, as perguntas aparecem uma vez só. Leia as explicações com calma, elas são o seu tesouro! Cada acerto vale pontos para o ranking.';
+    const lines = [...campaign.intro, isKids() ? kidsExtra : 'Cada pergunta aparece uma única vez. Acertos seguidos valem pontos extras no ranking.', controls];
     let i = 0;
     const m = openModal(
       `<div class="gm-dialog">
@@ -295,7 +503,7 @@ function buildHud() {
       <div class="hud-player" style="--c:${c.color}">
         <div class="hud-portrait">${portrait(c.id, 'neutral')}</div>
         <div class="hud-info">
-          <strong>${esc(c.name)}</strong>
+          <strong>${esc(state.profile.name)} <small>· ${esc(c.name)}</small></strong>
           <div class="bar hp"><span id="hud-hp"></span><em id="hud-hp-text"></em></div>
           <div class="hud-progress small" id="hud-progress"></div>
         </div>
@@ -323,7 +531,7 @@ function updateHud() {
   $('#hud-hp').style.width = `${(r.hp / r.maxHp) * 100}%`;
   $('#hud-hp-text').textContent = `${r.hp}/${r.maxHp}`;
   const total = r.campaign.encounters.length;
-  $('#hud-progress').innerHTML = `⚔ ${r.defeated.size}/${total} bugs · ◆ ${r.loreFound.length} cubos${gm.isComplete() ? ' · <b>Portal aberto!</b>' : ''}`;
+  $('#hud-progress').innerHTML = `⭐ <b>${r.score}</b> · ⚔ ${r.defeated.size}/${total} · ◆ ${r.loreFound.length}${gm.isComplete() ? ' · <b>Portal aberto!</b>' : ''}`;
 }
 
 function pauseWorld(on) {
@@ -331,7 +539,10 @@ function pauseWorld(on) {
   if (!world) return;
   world.paused = on || state.inBattle;
   world.input.enabled = !on;
-  gsap.to(gameEl, { filter: on ? 'blur(5px) saturate(0.6) brightness(0.8)' : 'blur(0px) saturate(1) brightness(1)', duration: 0.5, ease: 'power2.out' });
+  // O filtro é removido por completo ao despausar: filtros CSS sobre o canvas
+  // fazem alguns celulares renderizarem o mundo 3D em baixa resolução (imagem embaçada).
+  if (on) gsap.to(gameEl, { filter: 'blur(5px) saturate(0.6) brightness(0.8)', duration: 0.5, ease: 'power2.out' });
+  else gsap.to(gameEl, { filter: 'blur(0px) saturate(1) brightness(1)', duration: 0.4, ease: 'power2.out', clearProps: 'filter' });
 }
 
 // ───────────────────────── O que aprendi ─────────────────────────
@@ -342,7 +553,7 @@ function openJournal() {
   const entries = r.journal.filter((j) => j.type !== 'start' || r.journal.length === 1);
   const m = openModal(
     `<header class="modal-head"><h2>💡 O que aprendi até agora?</h2><button class="icon-btn" data-close aria-label="Fechar">✕</button></header>
-     <p class="muted">Cada evento do RPG traduzido para o mundo real da programação.</p>
+     <p class="muted">${isKids() ? 'Tudo o que aconteceu na aventura, explicado do jeito que acontece na programação de verdade.' : 'Cada evento do RPG traduzido para o mundo real da programação.'}</p>
      <div class="journal">
        ${entries
          .map(
@@ -356,7 +567,7 @@ function openJournal() {
          .join('') || '<p>Nenhum evento ainda. Explore o mapa!</p>'}
      </div>
      <footer class="journal-foot">
-       <span>Precisão: <b>${gm.accuracy()}%</b> · Competências: <b>${r.skills.size}</b> · Dificuldade: <b>${{ easy: 'acolhedora', normal: 'normal', hard: 'desafiadora' }[r.difficulty.level]}</b></span>
+       <span>⭐ <b>${r.score}</b> pontos · Precisão: <b>${gm.accuracy()}%</b> · Competências: <b>${r.skills.size}</b> · Dificuldade: <b>${{ easy: 'acolhedora', normal: 'normal', hard: 'desafiadora' }[r.difficulty.level]}</b></span>
        <button class="btn primary" data-close>Voltar ao jogo</button>
      </footer>`,
     { wide: true, onClose: () => pauseWorld(false) }
@@ -367,13 +578,16 @@ function openJournal() {
 function openPause() {
   if (topModal()) return;
   pauseWorld(true);
+  let leavingTo = null;
   const m = openModal(
     `<header class="modal-head"><h2>Pausa</h2><button class="icon-btn" data-close aria-label="Fechar">✕</button></header>
+     <p class="small muted">⭐ ${gm.run.score} pontos · seu progresso é salvo automaticamente.</p>
      <div class="pause-grid">
        <button class="btn primary" data-close>▶ Continuar</button>
        <button class="btn" id="p-learn">💡 O que aprendi</button>
+       <button class="btn" id="p-ranking">🏆 Ranking</button>
        <button class="btn" id="p-maps">🗺 Trocar de mapa</button>
-       <button class="btn ghost" id="p-title">⌂ Tela inicial</button>
+       <button class="btn ghost" id="p-title">⌂ Sair para a tela inicial</button>
      </div>
      <h4>Controles</h4>
      <ul class="small controls">
@@ -382,21 +596,110 @@ function openPause() {
        <li><kbd>J</kbd>: O que aprendi · <kbd>Esc</kbd>: pausa</li>
        <li>Toque: joystick à esquerda, arrastar à direita para girar, botão ⤒ para pular</li>
      </ul>`,
-    { onClose: () => pauseWorld(false) }
+    { onClose: () => !leavingTo && pauseWorld(false) }
   );
   $('#p-learn', m.root).addEventListener('click', () => {
     m.close();
     setTimeout(openJournal, 250);
   });
-  $('#p-maps', m.root).addEventListener('click', () => {
+  $('#p-ranking', m.root).addEventListener('click', () => {
+    leavingTo = 'ranking';
     m.close();
-    stopWorld();
+    setTimeout(() => openRanking({ onClose: () => pauseWorld(false) }), 250);
+  });
+  $('#p-maps', m.root).addEventListener('click', async () => {
+    leavingTo = 'maps';
+    m.close();
+    const ok = await confirmDialog({
+      title: 'Sair desta partida?',
+      text: 'A partida será encerrada e entrará no seu histórico com os pontos feitos até agora. Para continuar depois, use "Sair para a tela inicial".',
+      yes: 'Encerrar e trocar de mapa',
+      no: 'Continuar jogando',
+    });
+    if (!ok) return pauseWorld(false);
+    abandonRun();
     showMaps();
   });
-  $('#p-title', m.root).addEventListener('click', () => {
+  $('#p-title', m.root).addEventListener('click', async () => {
+    leavingTo = 'title';
     m.close();
+    const ok = await confirmDialog({
+      title: 'Deseja sair do jogo?',
+      text: 'Sua partida fica salva. Quando você escolher o seu perfil de novo, continua exatamente daqui.',
+      yes: 'Sair',
+      no: 'Continuar jogando',
+    });
+    if (!ok) return pauseWorld(false);
+    persist();
+    gm.run = null;
     showTitle();
   });
+}
+
+// ───────────────────────── Ranking e histórico ─────────────────────────
+function fmtDate(t) {
+  return new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function openRanking({ onClose } = {}) {
+  const medal = (i) => ['🥇', '🥈', '🥉'][i] || `${i + 1}º`;
+  const rows = ranking();
+  const tops = topPlays(10);
+  const me = state.profile;
+  const mine = me ? profileHistory(me.id) : [];
+  const m = openModal(
+    `<header class="modal-head"><h2>🏆 Ranking e histórico</h2><button class="icon-btn" data-close aria-label="Fechar">✕</button></header>
+     <p class="small muted">Os pontos vêm dos acertos (com bônus por sequência), cubos de dados, bugs derrotados e campanhas concluídas. A pontuação de cada jogador soma a melhor partida em cada roteiro.</p>
+     <div class="tabs">
+       <button class="tab active" data-tab="rank">Ranking</button>
+       <button class="tab" data-tab="best">Melhores partidas</button>
+       <button class="tab" data-tab="mine">${me ? `Histórico de ${esc(me.name)}` : 'Histórico'}</button>
+       <button class="tab" data-tab="people">Jogadores</button>
+     </div>
+     <section data-panel="rank">
+       ${rows.length ? `<table class="rank"><thead><tr><th></th><th>Jogador</th><th>Pontos</th><th>Concluídas</th><th>Partidas</th></tr></thead><tbody>
+         ${rows.map((r, i) => `<tr class="${r.profile.id === me?.id ? 'me' : ''}"><td>${medal(i)}</td><td><span class="dot" style="background:${r.profile.color}"></span>${esc(r.profile.name)} <small class="muted">${AGE_GROUPS[r.profile.ageGroup].icon}</small></td><td><b>${r.total}</b></td><td>${r.completed}</td><td>${r.plays}</td></tr>`).join('')}
+       </tbody></table>` : '<p>Nenhum jogador ainda.</p>'}
+     </section>
+     <section data-panel="best" hidden>
+       ${tops.length ? `<table class="rank"><thead><tr><th></th><th>Jogador</th><th>Roteiro</th><th>Pontos</th><th>Precisão</th></tr></thead><tbody>
+         ${tops.map((h, i) => `<tr><td>${medal(i)}</td><td>${esc(h.profile.name)}</td><td>${esc(h.campaignTitle)} <small class="muted">· ${esc(h.characterName)}</small></td><td><b>${h.score}</b></td><td>${h.accuracy}%</td></tr>`).join('')}
+       </tbody></table>` : '<p>Nenhuma partida registrada ainda. As partidas entram aqui ao concluir uma campanha ou ao encerrar uma partida.</p>'}
+     </section>
+     <section data-panel="mine" hidden>
+       ${mine.length ? `<ul class="history">${mine.map((h) => `<li>
+           <div><b>${esc(h.campaignTitle)}</b> ${h.completed ? '<span class="badge mint">concluída</span>' : '<span class="badge soft">incompleta</span>'}
+           <div class="small muted">${fmtDate(h.endedAt)} · ${esc(h.characterName)} · ${h.defeated}/${h.totalEncounters} bugs · ${h.correct} acertos, ${h.wrong} erros · precisão ${h.accuracy}%</div></div>
+           <div class="score">⭐ ${h.score}</div></li>`).join('')}</ul>` : '<p>Nenhuma partida registrada para este jogador ainda.</p>'}
+     </section>
+     <section data-panel="people" hidden>
+       <ul class="history">${listProfiles().map((p) => `<li><div><span class="dot" style="background:${p.color}"></span><b>${esc(p.name)}</b> <span class="small muted">${AGE_GROUPS[p.ageGroup].label}</span></div>
+         <button class="btn tiny danger" data-del="${p.id}">Excluir</button></li>`).join('')}</ul>
+     </section>`,
+    { wide: true, onClose }
+  );
+  $$('.tab', m.root).forEach((t) =>
+    t.addEventListener('click', () => {
+      $$('.tab', m.root).forEach((x) => x.classList.toggle('active', x === t));
+      $$('[data-panel]', m.root).forEach((p) => (p.hidden = p.dataset.panel !== t.dataset.tab));
+    })
+  );
+  $$('[data-del]', m.root).forEach((b) =>
+    b.addEventListener('click', async () => {
+      const p = listProfiles().find((x) => x.id === b.dataset.del);
+      if (!p) return;
+      if (p.id === state.profile?.id && state.screen === 'game') return toast('Saia da partida antes de excluir o seu próprio perfil.');
+      const ok = await confirmDialog({ title: `Excluir ${p.name}?`, text: 'O perfil, a partida salva e o histórico dessa pessoa serão apagados deste aparelho. Isso não pode ser desfeito.', yes: 'Excluir', no: 'Cancelar', danger: true });
+      if (!ok) return;
+      deleteProfile(p.id);
+      state.profile = currentProfile();
+      m.close();
+      toast('Perfil excluído.');
+      if (state.screen === 'title') showTitle();
+      else if (!state.profile) showTitle();
+    })
+  );
+  return m;
 }
 
 function openAbout() {
@@ -412,9 +715,10 @@ function openAbout() {
      <p><a href="${PORTFOLIO_URL}" target="_blank" rel="noopener">Visitar o portfólio Arte &amp; Tecnologia ↗</a></p>
      <h4>Como funciona</h4>
      <ul class="small">
-       <li>O <b>Mestre</b> narra, adapta a dificuldade (dicas aparecem se você errar seguido; inimigos ficam mais fortes se você acertar muito) e registra tudo no Diário de Bordo.</li>
+       <li>Cada pessoa cria o seu perfil. Quem tem até 15 anos recebe perguntas próprias, com explicações passo a passo e dicas automáticas.</li>
+       <li>O <b>Mestre</b> narra, adapta a dificuldade e registra tudo no Diário de Bordo. Cada pergunta aparece uma única vez por partida.</li>
        <li>As batalhas são problemas reais: laços infinitos, coerção de tipos, event loop, vazamentos de memória, condições de corrida e mais.</li>
-       <li>Tudo roda no seu dispositivo, inclusive offline e a emissão do certificado em PDF.</li>
+       <li>Tudo fica salvo no aparelho, funciona offline e o jogo reabre onde você parou. Há ranking e histórico por jogador.</li>
      </ul>
      <p class="small muted">Feito com Vite, Three.js, cannon-es, GSAP, Workbox e jsPDF.</p>`,
     { wide: true }
@@ -430,6 +734,7 @@ function startBattle(encounter) {
   world.focusBattle(encounter.id);
   const c = CHARACTERS[state.characterId];
   const battle = gm.createBattle(encounter);
+  const kids = isKids();
   updateHud();
 
   const ui = el(`
@@ -474,14 +779,14 @@ function startBattle(encounter) {
 
   const renderAbilities = () => {
     $('#b-abilities', ui).innerHTML = c.abilities
-      .map((a) => `<button class="btn ability" data-ab="${a.id}" ${battle.canUse(a.id) ? '' : 'disabled'} title="${esc(a.desc)}">${a.icon} ${esc(a.name)} <small>×${battle.abilityUses[a.id]}</small></button>`)
+      .map((a) => `<button class="btn ability" data-ab="${a.id}" ${battle.canUse(a.id) && battle.current && !$('#b-next', ui) ? '' : 'disabled'} title="${esc(a.desc)}">${a.icon} ${esc(a.name)} <small>×${battle.abilityUses[a.id]}</small></button>`)
       .join('');
     $$('[data-ab]', ui).forEach((b) =>
       b.addEventListener('click', () => {
         const res = battle.use(b.dataset.ab);
         say(res.message);
-        if (res.revealHint) revealHint();
         renderChallenge(false);
+        if (res.revealHint) revealHint();
         renderAbilities();
       })
     );
@@ -496,9 +801,10 @@ function startBattle(encounter) {
     const cur = fresh ? battle.next() : battle.current;
     const ch = cur.challenge;
     const showHint = gm.run.difficulty.hintsAlways;
+    if (fresh && showHint && ch.hint) cur.hintUsed = false; // dica automática não desconta pontos
     const order = cur.confused ? cur.options.map((o, i) => i).sort(() => Math.random() - 0.5) : cur.options.map((o, i) => i);
     $('#b-challenge', ui).innerHTML = `
-      <div class="ch-head"><span class="chip tag">${esc(TAGS[ch.tag] || ch.tag)}</span><span class="small muted">Rodada ${battle.round}</span>
+      <div class="ch-head"><span class="chip tag">${esc(TAGS[ch.tag] || ch.tag)}</span><span class="small muted">Pergunta ${battle.round} de ${battle.total}</span>
         ${cur.confused ? '<span class="chip warn">😵 Confusão de tipos! (NaN, undefined...)</span>' : ''}</div>
       <p class="ch-prompt">${inlineCode(ch.prompt)}</p>
       ${ch.code ? `<pre class="code lang-${esc(ch.language)}"><code>${highlight(ch.code, ch.language)}</code></pre>` : ''}
@@ -511,14 +817,17 @@ function startBattle(encounter) {
           .join('')}
       </div>
       ${ch.hint ? `<p class="hint" ${showHint ? '' : 'hidden'}>💡 Dica do Mestre: ${inlineCode(ch.hint)}</p>` : ''}
-      ${ch.hint && !showHint ? '<button class="btn tiny ghost" id="ask-hint">Pedir dica (o inimigo ganha um turno)</button>' : ''}`;
+      ${ch.hint && !showHint ? `<button class="btn tiny ghost" id="ask-hint">Pedir dica (−${POINTS.hintPenalty} pontos${kids ? '' : ' e −5 de vida'})</button>` : ''}`;
     $$('.opt', ui).forEach((b) => b.addEventListener('click', () => onAnswer(+b.dataset.i, b)));
     $('#ask-hint', ui)?.addEventListener('click', (e) => {
       revealHint();
       e.target.remove();
-      battle.player.hp = Math.max(1, battle.player.hp - 5);
-      setBars();
-      say('Dica concedida. O inimigo aproveita a pausa: -5 de vida.');
+      cur.hintUsed = true;
+      if (!kids) {
+        battle.player.hp = Math.max(1, battle.player.hp - 5);
+        setBars();
+      }
+      say(kids ? 'Aqui está uma dica! Leia com atenção.' : 'Dica concedida. O inimigo aproveita a pausa: -5 de vida.');
     });
     if (fresh) gsap.fromTo('#b-challenge', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35 });
   };
@@ -529,7 +838,7 @@ function startBattle(encounter) {
     const correctIdx = battle.current.options.findIndex((o) => o.correct);
     $(`.opt[data-i="${correctIdx}"]`, ui).classList.add('right');
     if (!report.correct) btn.classList.add('wrong');
-    gm.onTurn(report);
+    gm.onTurn(report, battle);
     setBars();
     updateHud();
     if (report.correct) {
@@ -544,44 +853,50 @@ function startBattle(encounter) {
       gsap.fromTo('.battle', { x: 0 }, { x: -8, yoyo: true, repeat: 3, duration: 0.05 });
     }
     const notes = report.notes.length ? `<div class="notes">${report.notes.map((n) => `<span class="chip">${esc(n)}</span>`).join('')}</div>` : '';
+    const label = kids ? (report.correct ? '🎉 Acertou!' : '🤔 Quase!') : report.correct ? '✔ Correto!' : '✘ Não foi dessa vez.';
     $('#b-challenge', ui).insertAdjacentHTML(
       'beforeend',
       `<div class="explain ${report.correct ? 'ok' : 'ko'}">
-        <div><b>${report.correct ? '✔ Correto!' : '✘ Não foi dessa vez.'}</b> ${inlineCode(report.explanation)}</div>${notes}
-        <button class="btn primary" id="b-next">${battle.over ? (battle.won ? 'Concluir batalha ▸' : 'Continuar ▸') : 'Próximo turno ▸'}</button>
+        <div><b>${label}</b> ${report.points > 0 ? `<span class="chip gold">+${report.points} pontos</span>` : ''}</div>
+        <div>${kids ? '<b>Explicando:</b> ' : ''}${inlineCode(report.explanation)}</div>${notes}
+        <button class="btn primary" id="b-next">${battle.over ? 'Ver resultado ▸' : 'Próxima pergunta ▸'}</button>
       </div>`
     );
     $$('#ask-hint', ui).forEach((b) => b.remove());
     renderAbilities();
     $('#b-next', ui).focus({ preventScroll: true });
+    $('.explain', ui).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     $('#b-next', ui).addEventListener('click', () => {
       setExpr('determined');
-      if (!battle.over) return renderChallenge(true);
+      if (!battle.over) {
+        renderChallenge(true);
+        return renderAbilities();
+      }
       endBattle();
     });
   };
 
   const endBattle = () => {
     gm.removeEventListener('narrate', onNarr);
-    if (battle.won) {
-      gm.onVictory(encounter, battle);
-      world.defeatEnemy(encounter.id);
-    } else {
-      gm.onDefeat(encounter);
-      world.knockback(encounter.id);
-    }
-    const lesson = battle.won
-      ? `<div class="lesson"><h3>🏆 ${esc(encounter.enemy.name)} derrotado!</h3>
-           <p class="j-event">${inlineCode(encounter.lesson.event)}</p>
-           <p><b>➜ Na prática:</b> ${inlineCode(encounter.lesson.practice)}</p>
-           <div>${encounter.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join('')}</div>
-           <button class="btn primary" id="b-close">Voltar a explorar ▸</button></div>`
-      : `<div class="lesson"><h3>💥 Segmentation fault</h3><p>O Mestre restaurou sua vida. Releia as explicações e enfrente o inimigo de novo quando quiser.</p><button class="btn primary" id="b-close">Voltar a explorar ▸</button></div>`;
-    $('.battle-panel', ui).innerHTML = lesson;
-    setExpr(battle.won ? 'happy' : 'hurt');
+    const bonus = gm.onVictory(encounter, battle);
+    world.defeatEnemy(encounter.id);
+    const practice = gm.practiceFor(encounter);
+    const title = battle.retreated
+      ? `🏃 ${esc(encounter.enemy.name)} recuou!`
+      : `🏆 ${esc(encounter.enemy.name)} derrotado!`;
+    const sub = battle.retreated
+      ? `<p>${kids ? 'As perguntas deste bug acabaram e ele fugiu! Você ganhou' : 'Todas as perguntas deste encontro foram respondidas e o inimigo recuou enfraquecido. Bônus de'} <b>+${bonus}</b> pontos.</p>`
+      : `<p class="j-event">${inlineCode(encounter.lesson.event)} <span class="chip gold">+${bonus} pontos</span></p>`;
+    $('.battle-panel', ui).innerHTML = `<div class="lesson"><h3>${title}</h3>${sub}
+       <p><b>➜ Na prática:</b> ${inlineCode(practice)}</p>
+       <div>${encounter.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+       <button class="btn primary" id="b-close">Voltar a explorar ▸</button></div>`;
+    setExpr('happy');
+    persist();
     $('#b-close', ui).addEventListener('click', () => {
       gsap.to(ui, {
-        opacity: 0, duration: 0.35,
+        opacity: 0,
+        duration: 0.35,
         onComplete: () => {
           ui.remove();
           state.inBattle = false;
@@ -590,14 +905,20 @@ function startBattle(encounter) {
           world.paused = false;
           updateHud();
           if (gm.isComplete()) world.setPortalActive(true);
+          persist();
         },
       });
     });
   };
 
   setBars();
-  renderAbilities();
+  if (battle.over) {
+    // reaberto depois de todas as perguntas já respondidas
+    endBattle();
+    return;
+  }
   renderChallenge(true);
+  renderAbilities();
 }
 
 function floatNum(target, text, color) {
@@ -610,9 +931,11 @@ function floatNum(target, text, color) {
 // ───────────────────────── Conclusão e certificado ─────────────────────────
 function finishCampaign() {
   gm.finish();
+  persist();
   pauseWorld(true);
   const r = gm.run;
   const c = r.character;
+  const pos = ranking().findIndex((x) => x.profile.id === state.profile.id) + 1;
   const m = openModal(
     `<div class="finish">
        <div class="finish-art">${portrait(c.id, 'happy')}</div>
@@ -620,11 +943,13 @@ function finishCampaign() {
          <p class="kicker">Campanha concluída</p>
          <h2>${esc(r.campaign.title)}</h2>
          <p>${inlineCode(r.campaign.outro)}</p>
-         <p class="small">Precisão: <b>${gm.accuracy()}%</b> · Batalhas: <b>${r.defeated.size}</b> · Cubos: <b>${r.loreFound.length}</b></p>
-         <label class="small">Nome no certificado<input id="cert-name" maxlength="50" value="${esc(state.playerName)}" placeholder="Seu nome"></label>
+         <p class="big-score">⭐ ${r.score} pontos</p>
+         <p class="small">Precisão: <b>${gm.accuracy()}%</b> · Batalhas: <b>${r.defeated.size}</b> · Cubos: <b>${r.loreFound.length}</b>${pos ? ` · Posição no ranking: <b>${pos}º</b>` : ''}</p>
+         <label class="small">Nome no certificado<input id="cert-name" maxlength="50" value="${esc(state.profile.name)}" placeholder="Seu nome"></label>
          <div class="row">
            <button class="btn primary" id="cert">📜 Baixar certificado (PDF)</button>
            <button class="btn" id="f-learn">💡 Revisar o que aprendi</button>
+           <button class="btn" id="f-rank">🏆 Ranking</button>
            <button class="btn ghost" id="f-maps">🗺 Outros mapas</button>
          </div>
          <h4>Competências desbloqueadas</h4>
@@ -635,22 +960,19 @@ function finishCampaign() {
   );
   confetti();
   $('#cert', m.root).addEventListener('click', async (e) => {
-    const name = $('#cert-name', m.root).value.trim();
-    if (name) {
-      state.playerName = name;
-      localStorage.setItem('rpg-ldp:name', name);
-    }
+    const name = $('#cert-name', m.root).value.trim() || state.profile.name;
     e.target.disabled = true;
     e.target.textContent = 'Gerando...';
     try {
       await downloadCertificate({
-        playerName: state.playerName,
+        playerName: name,
         campaignTitle: r.campaign.title,
         mapName: MAPS[r.campaign.mapId].name,
         characterName: c.name,
         characterTitle: c.title,
         language: c.language,
         accuracy: gm.accuracy(),
+        score: r.score,
         skills: [...r.skills],
         date: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }),
       });
@@ -662,21 +984,27 @@ function finishCampaign() {
     e.target.disabled = false;
     e.target.textContent = '📜 Baixar certificado (PDF)';
   });
-  $('#f-learn', m.root).addEventListener('click', () => {
-    const j = openJournal;
+  const hideWhile = (open) => {
     m.root.style.display = 'none';
-    j();
+    const sub = open();
     const obs = setInterval(() => {
-      if (!topModal()?.journal) {
+      if (!document.body.contains(sub.root)) {
         clearInterval(obs);
         m.root.style.display = '';
         pauseWorld(true);
       }
     }, 300);
-  });
+  };
+  $('#f-learn', m.root).addEventListener('click', () =>
+    hideWhile(() => {
+      openJournal();
+      return topModal();
+    })
+  );
+  $('#f-rank', m.root).addEventListener('click', () => hideWhile(() => openRanking()));
   $('#f-maps', m.root).addEventListener('click', () => {
     m.close();
-    stopWorld();
+    gm.run = null;
     showMaps();
   });
 }
@@ -693,19 +1021,25 @@ function confetti() {
 // ───────────────────────── Atalhos ─────────────────────────
 window.addEventListener('keydown', (e) => {
   if (e.target.closest?.('input, textarea, select')) return;
+  if (e.code === 'Escape') {
+    const t = topModal();
+    if (t?.dismissable) return t.close();
+  }
   if (!gm.run || !world?.scene) return;
   if (e.code === 'KeyJ') {
     const t = topModal();
     if (t?.journal) t.close();
     else if (!t) openJournal();
   } else if (e.code === 'Escape') {
-    const t = topModal();
-    if (t?.dismissable) t.close();
-    else if (!t && !state.inBattle) openPause();
+    if (!topModal() && !state.inBattle) openPause();
   }
 });
 
-showTitle();
+// ───────────────────────── Início ─────────────────────────
+// Reabre na mesma tela em que a pessoa estava (por perfil).
+document.body.classList.toggle('kids', isKids());
+if (state.profile && localStorage.getItem(LAST_SCREEN_KEY) === 'profile') enterProfile(state.profile.id);
+else showTitle();
 
 // Gancho de depuração (útil para testes automatizados e para quem quiser estudar o código no console)
 window.__RPG__ = { gm, state, get world() { return world; } };

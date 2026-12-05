@@ -19,6 +19,11 @@ export const CHARACTERS = {
       'Execução lenta: desafios de performance pesada causam só 60% do dano.',
       'Runtime TypeError: em desafios de tipagem, um erro custa +10 de HP se o escudo de Type Hints não estiver ativo.',
     ],
+    kids: {
+      blurb: 'Python é uma linguagem com cara de inglês simples: fácil de ler e ótima para começar, fazer contas, jogos e até inteligência artificial.',
+      strengths: ['Escreve programas rapidinho, com poucas linhas.', 'Tem uma caixa de ferramentas gigante pronta para usar.', 'O código dela é fácil de ler, como um texto bem escrito.'],
+      weaknesses: ['Em contas muito, muito pesadas, ela fica mais lenta.', 'Às vezes confunde texto com número se ninguém avisar o tipo.'],
+    },
     stats: { hp: 100, attack: 52, speed: 1.1, jump: 1.0 },
     passives: {
       firstHitCrit: 1.5,
@@ -48,6 +53,11 @@ export const CHARACTERS = {
       'Coerção de tipos: sem a Armadura TypeScript, desafios de tipagem embaralham as alternativas (confusão) e erros custam +10 de HP.',
       'node_modules pesado: move-se 15% mais devagar pelos mapas.',
     ],
+    kids: {
+      blurb: 'JavaScript é a linguagem que dá vida aos sites: botões, animações e joguinhos no navegador. O TypeScript é a armadura que evita confusões.',
+      strengths: ['Consegue esperar várias coisas ao mesmo tempo sem travar.', 'É o mestre dos sites: botões, cliques e animações.', 'Pula mais alto pelo mapa!'],
+      weaknesses: ['Sem a armadura TypeScript, se confunde misturando texto e número.', 'Carrega uma mochila pesada de pacotes, então anda um pouco mais devagar.'],
+    },
     stats: { hp: 100, attack: 50, speed: 0.85, jump: 1.25 },
     passives: {
       tagMultipliers: { async: 1.5, web: 1.5, dom: 1.5, types: 0.8 },
@@ -77,6 +87,11 @@ export const CHARACTERS = {
       'Inflexível com código improvisado: cada erro custa +5 de HP.',
       'Armadura pesada: move-se um pouco mais devagar.',
     ],
+    kids: {
+      blurb: 'Rust é uma linguagem super segura e rápida, usada em programas que não podem falhar. Ela confere tudo antes de deixar o programa rodar.',
+      strengths: ['Protege a memória do computador: nada fica perdido ou bagunçado.', 'É muito rápida, quase tão rápida quanto o próprio computador.', 'Bate forte depois que se prepara.'],
+      weaknesses: ['Precisa de um tempinho para se preparar (compilar) antes do primeiro golpe.', 'É bem rigorosa: errar custa um pouquinho mais.'],
+    },
     stats: { hp: 110, attack: 62, speed: 0.9, jump: 0.95 },
     passives: {
       compileFirstHit: 0.4,

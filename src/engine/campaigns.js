@@ -40,6 +40,19 @@ const slug = (s) =>
     .replace(/^-|-$/g, '')
     .slice(0, 48) || 'roteiro';
 
+const validChallenge = (c) => c && c.prompt && Array.isArray(c.options) && c.options.length >= 2 && Number.isInteger(c.answer) && c.answer >= 0 && c.answer < c.options.length;
+
+const normChallenge = (c) => ({
+  tag: c.tag || 'logic',
+  prompt: String(c.prompt),
+  language: c.language || 'text',
+  code: c.code || '',
+  options: c.options.map(String),
+  answer: c.answer,
+  hint: c.hint || '',
+  explanation: c.explanation || '',
+});
+
 /**
  * Valida e normaliza um roteiro. Lança Error com mensagem em português se for inválido.
  */
@@ -85,19 +98,12 @@ export function validateCampaign(raw) {
         shape: ['golem', 'ghost', 'hydra', 'fairy', 'kraken'].includes(e.enemy.shape) ? e.enemy.shape : 'golem',
       },
       intro: e.intro || `${e.enemy.name} bloqueia o caminho!`,
-      challenges: e.challenges.map((c) => ({
-        tag: c.tag || 'logic',
-        prompt: String(c.prompt),
-        language: c.language || 'text',
-        code: c.code || '',
-        options: c.options.map(String),
-        answer: c.answer,
-        hint: c.hint || '',
-        explanation: c.explanation || '',
-      })),
+      challenges: e.challenges.map(normChallenge),
+      ...(Array.isArray(e.kidsChallenges) && e.kidsChallenges.length ? { kidsChallenges: e.kidsChallenges.filter(validChallenge).map(normChallenge) } : {}),
       lesson: {
         event: e.lesson?.event || `Você derrotou ${e.enemy.name}.`,
         practice: e.lesson?.practice || '',
+        ...(e.lesson?.kidsPractice ? { kidsPractice: String(e.lesson.kidsPractice) } : {}),
       },
       skills: Array.isArray(e.skills) ? e.skills.map(String) : [],
     })),

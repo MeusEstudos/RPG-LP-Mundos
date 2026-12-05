@@ -1,5 +1,8 @@
 // Motor de batalha por turnos. Lógica pura (sem DOM), aplicando as forças e fraquezas
 // técnicas de cada personagem-linguagem.
+//
+// Cada pergunta é feita uma única vez por partida: a batalha recebe só as perguntas
+// ainda não respondidas. Se elas acabarem antes do inimigo cair, ele recua enfraquecido.
 import { TAGS } from './campaigns.js';
 
 function shuffle(arr) {
@@ -15,17 +18,18 @@ export class Battle {
   /**
    * @param {object} encounter  encontro do roteiro
    * @param {object} character  personagem (src/data/characters.js)
-   * @param {object} state      { hp, maxHp } do jogador
-   * @param {object} difficulty { enemyAttackMul, hintsAlways }
+   * @param {object} state      { hp, maxHp } do jogador (objeto da partida, alterado no lugar)
+   * @param {object} opts       { questions: [{ key, challenge }], enemyHp, difficulty }
    */
-  constructor(encounter, character, state, difficulty = {}) {
+  constructor(encounter, character, state, opts = {}) {
     this.encounter = encounter;
     this.character = character;
     this.player = state;
-    this.difficulty = { enemyAttackMul: 1, hintsAlways: false, ...difficulty };
-    this.enemyHp = encounter.enemy.hp;
+    this.difficulty = { enemyAttackMul: 1, hintsAlways: false, ...(opts.difficulty || {}) };
     this.enemyMaxHp = encounter.enemy.hp;
-    this.queue = encounter.challenges.map((c, i) => i);
+    this.enemyHp = Math.min(this.enemyMaxHp, opts.enemyHp ?? this.enemyMaxHp);
+    this.queue = shuffle(opts.questions || []);
+    this.total = this.queue.length;
     this.round = 0;
     this.hits = 0;
     this.mistakes = 0;
@@ -34,15 +38,25 @@ export class Battle {
     this.current = null;
     this.over = false;
     this.won = false;
+    this.retreated = false;
+    if (this.queue.length === 0) this.finishRetreat();
+  }
+
+  remaining() {
+    return this.queue.length;
+  }
+
+  finishRetreat() {
+    this.over = true;
+    this.won = true;
+    this.retreated = true;
   }
 
   /** Prepara o próximo desafio, embaralhando as alternativas. */
   next() {
-    if (this.queue.length === 0) this.queue = this.encounter.challenges.map((c, i) => i);
-    const idx = this.queue.shift();
-    const ch = this.encounter.challenges[idx];
+    const { key, challenge: ch } = this.queue.shift();
     const opts = ch.options.map((text, i) => ({ text, correct: i === ch.answer, removed: false }));
-    this.current = { index: idx, challenge: ch, options: shuffle(opts), confused: false };
+    this.current = { key, challenge: ch, options: shuffle(opts), confused: false, hintUsed: false };
     // Fraqueza do Kaito: confusão por coerção de tipos sem a Armadura TypeScript
     if (this.character.passives.confusionOnTypes && ch.tag === 'types' && !this.flags.typescript) {
       this.current.confused = true;
@@ -63,8 +77,8 @@ export class Battle {
     switch (id) {
       case 'pip': {
         const wrong = cur.options.filter((o) => !o.correct && !o.removed);
-        shuffle(wrong).slice(0, Math.max(0, Math.min(2, wrong.length - 1 || 1))).forEach((o) => (o.removed = true));
-        return { message: '📦 pip install concluído! Duas alternativas erradas foram descartadas.', removed: true };
+        shuffle(wrong).slice(0, Math.min(2, Math.max(1, wrong.length - 1))).forEach((o) => (o.removed = true));
+        return { message: '📦 pip install concluído! Alternativas erradas foram descartadas.', removed: true };
       }
       case 'typehints':
         this.flags.shield = true;
@@ -94,7 +108,7 @@ export class Battle {
     const opt = cur.options[optionIndex];
     const ch = cur.challenge;
     const p = this.character.passives;
-    const report = { correct: !!opt?.correct, damage: 0, taken: 0, notes: [], explanation: ch.explanation };
+    const report = { key: cur.key, correct: !!opt?.correct, damage: 0, taken: 0, notes: [], explanation: ch.explanation, hintUsed: cur.hintUsed, potion: false };
 
     if (report.correct) {
       let dmg = this.character.stats.attack;
@@ -153,16 +167,19 @@ export class Battle {
       report.taken = Math.round(taken);
       this.player.hp = Math.max(0, this.player.hp - report.taken);
       this.mistakes++;
-      // o desafio errado volta para a fila: aprender exige revisitar
-      this.queue.push(cur.index);
+      // Ninguém perde a partida: com a energia zerada, o Mestre entrega uma poção.
+      if (this.player.hp <= 0) {
+        this.player.hp = Math.round(this.player.maxHp / 2);
+        report.potion = true;
+        report.notes.push('Energia zerada: o Mestre entregou uma poção de debug (+50%)');
+      }
     }
 
     if (this.enemyHp <= 0) {
       this.over = true;
       this.won = true;
-    } else if (this.player.hp <= 0) {
-      this.over = true;
-      this.won = false;
+    } else if (this.queue.length === 0) {
+      this.finishRetreat();
     }
     return report;
   }

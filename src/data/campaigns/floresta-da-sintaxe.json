@@ -13,16 +13,37 @@
   ],
   "outro": "A floresta respira de novo. As trilhas estão livres e o seu código também. O Portal reconhece a sua trajetória.",
   "lore": [
-    { "title": "Variável", "text": "Uma variável é um nome que aponta para um valor na memória. Em Python, `idade = 30` cria o nome `idade` ligado ao objeto 30." },
-    { "title": "Condicional", "text": "`if`, `elif` e `else` desviam o fluxo do programa conforme uma expressão booleana (True ou False)." },
-    { "title": "Indentação", "text": "Em Python, a indentação não é estética: ela define os blocos. Misturar tabs e espaços gera IndentationError." },
-    { "title": "Lista", "text": "Listas são sequências mutáveis e indexadas a partir de 0. O último item é `lista[-1]`." },
-    { "title": "Função", "text": "Uma função empacota um comportamento reutilizável. `def soma(a, b): return a + b`." }
+    {
+      "title": "Variável",
+      "text": "Uma variável é um nome que aponta para um valor na memória. Em Python, `idade = 30` cria o nome `idade` ligado ao objeto 30."
+    },
+    {
+      "title": "Condicional",
+      "text": "`if`, `elif` e `else` desviam o fluxo do programa conforme uma expressão booleana (True ou False)."
+    },
+    {
+      "title": "Indentação",
+      "text": "Em Python, a indentação não é estética: ela define os blocos. Misturar tabs e espaços gera IndentationError."
+    },
+    {
+      "title": "Lista",
+      "text": "Listas são sequências mutáveis e indexadas a partir de 0. O último item é `lista[-1]`."
+    },
+    {
+      "title": "Função",
+      "text": "Uma função empacota um comportamento reutilizável. `def soma(a, b): return a + b`."
+    }
   ],
   "encounters": [
     {
       "id": "golem-loop",
-      "enemy": { "name": "Golem do Loop Infinito", "hp": 100, "attack": 20, "color": "#e0525b", "shape": "golem" },
+      "enemy": {
+        "name": "Golem do Loop Infinito",
+        "hp": 100,
+        "attack": 20,
+        "color": "#e0525b",
+        "shape": "golem"
+      },
       "intro": "O chão treme. Um golem feito de engrenagens que giram sem parar bloqueia a trilha. Ele repete o mesmo passo para sempre...",
       "challenges": [
         {
@@ -45,21 +66,99 @@
           "prompt": "Quantas vezes 'oi' será impresso?",
           "language": "python",
           "code": "for n in range(2, 10, 3):\n    print('oi')",
-          "options": ["3 vezes", "8 vezes", "2 vezes", "4 vezes"],
+          "options": [
+            "3 vezes",
+            "8 vezes",
+            "2 vezes",
+            "4 vezes"
+          ],
           "answer": 0,
           "hint": "range(início, fim, passo): o fim não é incluído.",
           "explanation": "range(2, 10, 3) gera 2, 5 e 8. O valor final (10) é exclusivo, então são 3 iterações."
+        },
+        {
+          "tag": "logic",
+          "prompt": "Qual laço imprime exatamente os números de 1 a 5?",
+          "language": "python",
+          "code": "",
+          "options": [
+            "for i in range(1, 6): print(i)",
+            "for i in range(5): print(i)",
+            "for i in range(1, 5): print(i)",
+            "for i in range(0, 6): print(i)"
+          ],
+          "answer": 0,
+          "hint": "O segundo número do range nunca é incluído.",
+          "explanation": "range(1, 6) gera 1, 2, 3, 4 e 5. range(5) começa em 0, range(1, 5) para no 4 e range(0, 6) inclui o 0."
         }
       ],
       "lesson": {
         "event": "Você derrotou o Golem do Loop Infinito na Floresta da Sintaxe.",
-        "practice": "Você aprendeu a definir condições de parada (incremento do índice ou `break`) em laços `while` para evitar que a thread principal trave, e a ler `range(início, fim, passo)`."
+        "practice": "Você aprendeu a definir condições de parada (incremento do índice ou `break`) em laços `while` para evitar que a thread principal trave, e a ler `range(início, fim, passo)`.",
+        "kidsPractice": "Você aprendeu que um laço (`while` ou `for`) repete tarefas, e que ele precisa de algo que mude a cada volta para saber a hora de parar. Sem isso, o programa fica preso repetindo para sempre."
       },
-      "skills": ["Laços while e for", "Condições de parada", "range() e limites exclusivos"]
+      "skills": [
+        "Laços while e for",
+        "Condições de parada",
+        "range() e limites exclusivos"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "logic",
+          "prompt": "O robô repete \"dar um passo\" enquanto a distância for menor que 5, mas a distância nunca muda. O que acontece?",
+          "language": "python",
+          "code": "distancia = 0\nwhile distancia < 5:\n    print('passo')",
+          "options": [
+            "Ele anda para sempre: é um laço infinito",
+            "Ele anda 5 passos e para",
+            "Ele não anda nenhum passo",
+            "Ele anda só 1 passo"
+          ],
+          "answer": 0,
+          "hint": "O número da distância muda em algum momento?",
+          "explanation": "Imagine pedir para alguém pular corda \"até cansar\", mas a pessoa nunca cansa! Como `distancia` continua 0, a condição `distancia < 5` é sempre verdadeira e o robô nunca para. Para o laço terminar, algo precisa mudar a cada volta."
+        },
+        {
+          "tag": "logic",
+          "prompt": "Quantas vezes a palavra \"Oi!\" aparece na tela?",
+          "language": "python",
+          "code": "for i in range(3):\n    print('Oi!')",
+          "options": [
+            "3 vezes",
+            "2 vezes",
+            "4 vezes",
+            "Nenhuma vez"
+          ],
+          "answer": 0,
+          "hint": "range(3) conta 0, 1, 2.",
+          "explanation": "O `for` repete o bloco uma vez para cada número que o `range(3)` cria: 0, 1 e 2. São três números, então \"Oi!\" aparece 3 vezes. O computador costuma começar a contar do zero!"
+        },
+        {
+          "tag": "logic",
+          "prompt": "Qual linha falta para o laço parar quando a energia acabar?",
+          "language": "python",
+          "code": "energia = 3\nwhile energia > 0:\n    print('Correndo!')\n    # ??? ",
+          "options": [
+            "energia = energia - 1",
+            "energia = energia + 1",
+            "print(energia)",
+            "energia = 10"
+          ],
+          "answer": 0,
+          "hint": "Pense na bateria de um celular: a cada uso ela...",
+          "explanation": "Como a bateria de um celular, a energia precisa diminuir a cada volta: 3, 2, 1, 0. Quando chega a 0, a condição `energia > 0` fica falsa e o laço para. Se somássemos 1, ela nunca acabaria!"
+        }
+      ]
     },
     {
       "id": "espectro-off-by-one",
-      "enemy": { "name": "Espectro do Off-by-One", "hp": 100, "attack": 20, "color": "#9b6bff", "shape": "ghost" },
+      "enemy": {
+        "name": "Espectro do Off-by-One",
+        "hp": 100,
+        "attack": 20,
+        "color": "#9b6bff",
+        "shape": "ghost"
+      },
       "intro": "Um espectro aparece sempre um passo antes ou depois de onde você olha. Ele se alimenta de índices errados.",
       "challenges": [
         {
@@ -67,7 +166,12 @@
           "prompt": "Qual linha causa `IndexError`?",
           "language": "python",
           "code": "itens = ['espada', 'escudo', 'poção']\nprint(itens[0])   # A\nprint(itens[-1])  # B\nprint(itens[3])   # C\nprint(itens[1:5]) # D",
-          "options": ["Linha C", "Linha B", "Linha D", "Linha A"],
+          "options": [
+            "Linha C",
+            "Linha B",
+            "Linha D",
+            "Linha A"
+          ],
           "answer": 0,
           "hint": "Uma lista de 3 itens tem índices 0, 1 e 2. Fatias são tolerantes.",
           "explanation": "itens[3] não existe (o último índice é 2). Índices negativos contam do fim e fatias fora do limite apenas param no último item, sem erro."
@@ -86,17 +190,90 @@
           "answer": 0,
           "hint": "Existe uma função embutida que devolve pares (índice, valor).",
           "explanation": "`enumerate` entrega índice e valor sem risco de off-by-one. `range(len(x) + 1)` estoura o limite, e `index()` é lento e falha com itens repetidos."
+        },
+        {
+          "tag": "logic",
+          "prompt": "O que este fatiamento devolve?",
+          "language": "python",
+          "code": "mochila = ['corda', 'mapa', 'tocha', 'chave']\nprint(mochila[1:3])",
+          "options": [
+            "['mapa', 'tocha']",
+            "['corda', 'mapa', 'tocha']",
+            "['mapa', 'tocha', 'chave']",
+            "['tocha']"
+          ],
+          "answer": 0,
+          "hint": "O fatiamento [início:fim] inclui o início e exclui o fim.",
+          "explanation": "mochila[1:3] pega os índices 1 e 2. O índice 3 (o fim) fica de fora, do mesmo jeito que no range()."
         }
       ],
       "lesson": {
         "event": "Você dissipou o Espectro do Off-by-One.",
-        "practice": "Você aprendeu que sequências começam no índice 0, que o último índice é `len - 1`, e que `enumerate()` evita erros de limite ao percorrer listas."
+        "practice": "Você aprendeu que sequências começam no índice 0, que o último índice é `len - 1`, e que `enumerate()` evita erros de limite ao percorrer listas.",
+        "kidsPractice": "Você aprendeu que listas guardam várias coisas em ordem, que a contagem das posições começa no 0, e que pedir uma posição que não existe gera um erro."
       },
-      "skills": ["Indexação a partir de zero", "Fatiamento de listas", "enumerate()"]
+      "skills": [
+        "Indexação a partir de zero",
+        "Fatiamento de listas",
+        "enumerate()"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "logic",
+          "prompt": "O que aparece na tela?",
+          "language": "python",
+          "code": "frutas = ['maçã', 'banana', 'uva']\nprint(frutas[0])",
+          "options": [
+            "maçã",
+            "banana",
+            "uva",
+            "frutas"
+          ],
+          "answer": 0,
+          "hint": "Para o computador, a primeira posição é a 0.",
+          "explanation": "Numa lista, as posições começam no 0, como o térreo de um prédio: maçã está no 0, banana no 1 e uva no 2. Então `frutas[0]` é a maçã."
+        },
+        {
+          "tag": "logic",
+          "prompt": "Em que posição (índice) está a tartaruga?",
+          "language": "python",
+          "code": "bichos = ['gato', 'cachorro', 'coelho', 'tartaruga']",
+          "options": [
+            "3",
+            "4",
+            "2",
+            "1"
+          ],
+          "answer": 0,
+          "hint": "Conte começando do zero: gato é 0...",
+          "explanation": "gato = 0, cachorro = 1, coelho = 2, tartaruga = 3. A lista tem 4 bichos, mas o último está na posição 3, porque a contagem começa no zero."
+        },
+        {
+          "tag": "logic",
+          "prompt": "A lista tem 3 cores. O que acontece com este código?",
+          "language": "python",
+          "code": "cores = ['azul', 'verde', 'rosa']\nprint(cores[5])",
+          "options": [
+            "Dá erro, porque a posição 5 não existe",
+            "Mostra 'rosa'",
+            "Mostra 'azul'",
+            "Mostra um espaço vazio"
+          ],
+          "answer": 0,
+          "hint": "Quantas posições a lista tem?",
+          "explanation": "É como pedir a sexta fatia de uma pizza cortada em três: não existe! O Python avisa com um erro chamado `IndexError`. As posições válidas aqui são 0, 1 e 2."
+        }
+      ]
     },
     {
       "id": "hidra-recursao",
-      "enemy": { "name": "Hidra da Recursão", "hp": 100, "attack": 22, "color": "#3fbf7f", "shape": "hydra" },
+      "enemy": {
+        "name": "Hidra da Recursão",
+        "hp": 100,
+        "attack": 22,
+        "color": "#3fbf7f",
+        "shape": "hydra"
+      },
       "intro": "Cada vez que você corta uma cabeça, a Hidra chama a si mesma e nasce outra. Ela não conhece o fim...",
       "challenges": [
         {
@@ -128,17 +305,90 @@
           "answer": 0,
           "hint": "Quantas vezes fib(2) é calculado?",
           "explanation": "A árvore de chamadas cresce em O(2^n). Guardar resultados já calculados (memoização) reduz para O(n)."
+        },
+        {
+          "tag": "logic",
+          "prompt": "Qual é o valor de soma(3)?",
+          "language": "python",
+          "code": "def soma(n):\n    if n == 0:\n        return 0\n    return n + soma(n - 1)",
+          "options": [
+            "6",
+            "3",
+            "0",
+            "Erro de recursão"
+          ],
+          "answer": 0,
+          "hint": "Desenrole: 3 + soma(2) = 3 + 2 + soma(1)...",
+          "explanation": "soma(3) = 3 + soma(2) = 3 + 2 + soma(1) = 3 + 2 + 1 + soma(0) = 6. O caso base n == 0 encerra as chamadas."
         }
       ],
       "lesson": {
         "event": "Você selou a Hidra da Recursão.",
-        "practice": "Você aprendeu que toda função recursiva precisa de um caso base, e que memoização evita recálculos que tornam algoritmos exponenciais."
+        "practice": "Você aprendeu que toda função recursiva precisa de um caso base, e que memoização evita recálculos que tornam algoritmos exponenciais.",
+        "kidsPractice": "Você aprendeu o que é recursão (uma função que chama a si mesma) e que ela sempre precisa de um caso base, um momento de parar."
       },
-      "skills": ["Recursão e caso base", "Pilha de chamadas", "Memoização"]
+      "skills": [
+        "Recursão e caso base",
+        "Pilha de chamadas",
+        "Memoização"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "logic",
+          "prompt": "Como se chama uma função que chama a si mesma?",
+          "language": "python",
+          "code": "",
+          "options": [
+            "Recursão",
+            "Variável",
+            "Lista",
+            "Comentário"
+          ],
+          "answer": 0,
+          "hint": "Lembre das bonecas russas, uma dentro da outra.",
+          "explanation": "Recursão é quando uma função usa ela mesma para resolver um pedaço menor do problema, como as bonecas russas: dentro de cada boneca tem outra menor, até chegar na menorzinha que não abre. Essa menorzinha é o \"caso base\"."
+        },
+        {
+          "tag": "logic",
+          "prompt": "O que aparece na tela quando chamamos contar(3)?",
+          "language": "python",
+          "code": "def contar(n):\n    if n == 0:\n        print('Já!')\n    else:\n        print(n)\n        contar(n - 1)",
+          "options": [
+            "3, 2, 1, Já!",
+            "1, 2, 3, Já!",
+            "Já!, 3, 2, 1",
+            "3, 3, 3, 3..."
+          ],
+          "answer": 0,
+          "hint": "A cada chamada, o n diminui 1.",
+          "explanation": "É uma contagem regressiva! contar(3) mostra 3 e chama contar(2), que mostra 2 e chama contar(1), que mostra 1 e chama contar(0). No 0, ela mostra \"Já!\" e para."
+        },
+        {
+          "tag": "logic",
+          "prompt": "Para que serve o `if n == 0` na função contar?",
+          "language": "python",
+          "code": "",
+          "options": [
+            "Para saber a hora de parar; sem ele, a função se chamaria para sempre",
+            "Para deixar o código mais bonito",
+            "Para somar números",
+            "Não serve para nada"
+          ],
+          "answer": 0,
+          "hint": "O que aconteceria se nunca chegasse ao fim?",
+          "explanation": "Esse é o caso base, o ponto de parada. Sem ele, a função se chamaria sem fim, como dois espelhos virados um para o outro, até o computador desistir com um erro."
+        }
+      ]
     },
     {
       "id": "fada-tipagem",
-      "enemy": { "name": "Fada da Tipagem Dinâmica", "hp": 100, "attack": 22, "color": "#ff8fd1", "shape": "fairy" },
+      "enemy": {
+        "name": "Fada da Tipagem Dinâmica",
+        "hp": 100,
+        "attack": 22,
+        "color": "#ff8fd1",
+        "shape": "fairy"
+      },
       "intro": "Uma fada risonha troca os tipos das coisas quando ninguém está olhando. Textos viram números, números viram textos...",
       "challenges": [
         {
@@ -170,14 +420,84 @@
           "answer": 0,
           "hint": "Recebe uma coleção de números e devolve uma divisão.",
           "explanation": "Type hints não mudam a execução, mas ferramentas como mypy detectam erros de tipo antes de rodar. A divisão `/` devolve float."
+        },
+        {
+          "tag": "types",
+          "prompt": "O que este código imprime?",
+          "language": "python",
+          "code": "print(bool('False'))",
+          "options": [
+            "True",
+            "False",
+            "TypeError",
+            "None"
+          ],
+          "answer": 0,
+          "hint": "Que strings são consideradas falsas em Python?",
+          "explanation": "Só a string vazia '' é falsa. 'False' é um texto com 5 letras, então bool('False') é True. Para converter texto em booleano, compare: s == 'True'."
         }
       ],
       "lesson": {
         "event": "Você acalmou a Fada da Tipagem Dinâmica.",
-        "practice": "Você aprendeu que `input()` sempre devolve texto, que Python não converte tipos sozinho em somas, e que type hints + mypy encontram esses erros antes da execução."
+        "practice": "Você aprendeu que `input()` sempre devolve texto, que Python não converte tipos sozinho em somas, e que type hints + mypy encontram esses erros antes da execução.",
+        "kidsPractice": "Você aprendeu que informações têm tipos (texto e número), que o que o usuário digita chega como texto, e que `int()` converte texto em número para fazer contas."
       },
-      "skills": ["Tipos str, int e float", "Conversão de tipos", "Type hints"]
+      "skills": [
+        "Tipos str, int e float",
+        "Conversão de tipos",
+        "Type hints"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "types",
+          "prompt": "Com aspas, o que aparece na tela?",
+          "language": "python",
+          "code": "print('2' + '3')",
+          "options": [
+            "23",
+            "5",
+            "Dá erro",
+            "2 + 3"
+          ],
+          "answer": 0,
+          "hint": "As aspas transformam números em texto.",
+          "explanation": "Com aspas, '2' e '3' são textos, não números. Somar textos é como colar duas etiquetas lado a lado: o resultado é '23'."
+        },
+        {
+          "tag": "types",
+          "prompt": "E agora, sem aspas?",
+          "language": "python",
+          "code": "print(2 + 3)",
+          "options": [
+            "5",
+            "23",
+            "Dá erro",
+            "2 + 3"
+          ],
+          "answer": 0,
+          "hint": "Sem aspas, são números de verdade.",
+          "explanation": "Sem aspas, 2 e 3 são números, e o Python faz a conta de verdade: 5. Aspas ou não aspas mudam o tipo da informação: texto ou número."
+        },
+        {
+          "tag": "types",
+          "prompt": "A pessoa digitou 10. Como somar 1 à idade sem dar erro?",
+          "language": "python",
+          "code": "idade = input('Sua idade: ')\nprint(idade + 1)  # dá erro!",
+          "options": [
+            "print(int(idade) + 1)",
+            "print(idade + '1')",
+            "print(idade - 1)",
+            "print('idade' + 1)"
+          ],
+          "answer": 0,
+          "hint": "input() sempre entrega texto. Existe uma função que transforma texto em número inteiro.",
+          "explanation": "Tudo o que a pessoa digita chega como texto. A função `int()` traduz o texto '10' para o número 10, e aí a conta 10 + 1 = 11 funciona. Isso se chama converter o tipo."
+        }
+      ]
     }
   ],
-  "skills": ["Lógica de programação", "Python básico"]
+  "skills": [
+    "Lógica de programação",
+    "Python básico"
+  ]
 }

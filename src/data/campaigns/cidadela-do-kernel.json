@@ -13,16 +13,37 @@
   ],
   "outro": "Nenhum byte órfão, nenhuma corrida de dados. A Cidadela volta a operar em silêncio e com segurança.",
   "lore": [
-    { "title": "Stack e Heap", "text": "A stack guarda dados de tamanho conhecido com vida curta (escopo da função). O heap guarda dados dinâmicos, que alguém precisa liberar." },
-    { "title": "Ownership", "text": "Em Rust, cada valor tem um único dono. Quando o dono sai de escopo, o valor é liberado automaticamente (drop)." },
-    { "title": "Ponteiro", "text": "Um ponteiro guarda um endereço de memória. Ponteiro nulo ou pendente é fonte clássica de falhas de segurança." },
-    { "title": "Cache", "text": "A CPU lê memória em linhas de cache (geralmente 64 bytes). Acessos sequenciais aproveitam a linha inteira." },
-    { "title": "Mutex", "text": "Um mutex garante exclusão mútua: só uma thread por vez acessa a seção crítica." }
+    {
+      "title": "Stack e Heap",
+      "text": "A stack guarda dados de tamanho conhecido com vida curta (escopo da função). O heap guarda dados dinâmicos, que alguém precisa liberar."
+    },
+    {
+      "title": "Ownership",
+      "text": "Em Rust, cada valor tem um único dono. Quando o dono sai de escopo, o valor é liberado automaticamente (drop)."
+    },
+    {
+      "title": "Ponteiro",
+      "text": "Um ponteiro guarda um endereço de memória. Ponteiro nulo ou pendente é fonte clássica de falhas de segurança."
+    },
+    {
+      "title": "Cache",
+      "text": "A CPU lê memória em linhas de cache (geralmente 64 bytes). Acessos sequenciais aproveitam a linha inteira."
+    },
+    {
+      "title": "Mutex",
+      "text": "Um mutex garante exclusão mútua: só uma thread por vez acessa a seção crítica."
+    }
   ],
   "encounters": [
     {
       "id": "leviata-vazamento",
-      "enemy": { "name": "Leviatã do Vazamento de Memória", "hp": 110, "attack": 24, "color": "#3fb8ff", "shape": "kraken" },
+      "enemy": {
+        "name": "Leviatã do Vazamento de Memória",
+        "hp": 110,
+        "attack": 24,
+        "color": "#3fb8ff",
+        "shape": "kraken"
+      },
       "intro": "Ele cresce a cada segundo. Engole blocos de memória que ninguém devolve.",
       "challenges": [
         {
@@ -54,17 +75,90 @@
           "answer": 0,
           "hint": "Pense em ownership e no fim do escopo.",
           "explanation": "RAII + ownership: quando o dono sai de escopo, Drop libera o heap automaticamente, em qualquer caminho de retorno."
+        },
+        {
+          "tag": "memory",
+          "prompt": "O que é um \"double free\" em C?",
+          "language": "c",
+          "code": "char *p = malloc(64);\nfree(p);\nfree(p);",
+          "options": [
+            "Liberar duas vezes o mesmo bloco: comportamento indefinido que pode corromper o heap",
+            "Uma otimização que libera memória mais rápido",
+            "Alocar dois blocos com um só malloc",
+            "Um aviso inofensivo do compilador"
+          ],
+          "answer": 0,
+          "hint": "O alocador já devolveu aquele bloco na primeira chamada.",
+          "explanation": "Depois do primeiro free, o bloco volta ao alocador. Liberar de novo corrompe suas estruturas internas e é explorado em ataques. Em Rust, o ownership impede isso em compilação."
         }
       ],
       "lesson": {
         "event": "Você conteve o Leviatã do Vazamento de Memória.",
-        "practice": "Você aprendeu a seguir todos os caminhos de saída de uma função para garantir a liberação de memória, e como ownership + Drop (RAII) fazem isso automaticamente em Rust."
+        "practice": "Você aprendeu a seguir todos os caminhos de saída de uma função para garantir a liberação de memória, e como ownership + Drop (RAII) fazem isso automaticamente em Rust.",
+        "kidsPractice": "Você aprendeu que programas usam a memória como uma mesa de trabalho, que esquecer de devolver espaço causa vazamentos, e que o Rust devolve a memória automaticamente graças à ideia de dono (ownership)."
       },
-      "skills": ["Alocação dinâmica (malloc/free)", "Vazamentos de memória", "Ownership e RAII"]
+      "skills": [
+        "Alocação dinâmica (malloc/free)",
+        "Vazamentos de memória",
+        "Ownership e RAII"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "memory",
+          "prompt": "Enquanto um programa roda, onde o computador guarda as informações que está usando?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Na memória (RAM)",
+            "No mouse",
+            "Na tela",
+            "No carregador"
+          ],
+          "answer": 0,
+          "hint": "Pense na mesa onde você espalha o material da lição.",
+          "explanation": "A memória RAM é como a mesa onde você espalha o material enquanto faz a lição: fica tudo à mão. Quando o programa fecha, a mesa é arrumada."
+        },
+        {
+          "tag": "memory",
+          "prompt": "Um \"vazamento de memória\" acontece quando o programa...",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Pega espaço na memória e esquece de devolver",
+            "Molha o computador",
+            "Apaga arquivos de propósito",
+            "Fica mais rápido"
+          ],
+          "answer": 0,
+          "hint": "Imagine pegar livros na biblioteca e nunca devolver.",
+          "explanation": "É como pegar livros emprestados na biblioteca e nunca devolver: uma hora as prateleiras ficam vazias e ninguém mais consegue pegar livro. Com a memória acontece igual, e o computador fica lento."
+        },
+        {
+          "tag": "memory",
+          "prompt": "Como a linguagem Rust ajuda a não esquecer de devolver a memória?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Cada informação tem um dono; quando o dono sai de cena, a memória é devolvida sozinha",
+            "Ela desliga o computador de hora em hora",
+            "Ela não usa memória nenhuma",
+            "Ela pede para a pessoa limpar a memória com um pano"
+          ],
+          "answer": 0,
+          "hint": "Pense nos brinquedos voltando para a caixa quando você sai do quarto.",
+          "explanation": "Em Rust, todo valor tem um dono. Quando o dono termina seu trabalho, a memória volta sozinha, como brinquedos mágicos que voltam para a caixa quando você sai do quarto. Isso se chama ownership (posse)."
+        }
+      ]
     },
     {
       "id": "sombra-ponteiro",
-      "enemy": { "name": "Sombra do Ponteiro Pendente", "hp": 110, "attack": 24, "color": "#9b6bff", "shape": "ghost" },
+      "enemy": {
+        "name": "Sombra do Ponteiro Pendente",
+        "hp": 110,
+        "attack": 24,
+        "color": "#9b6bff",
+        "shape": "ghost"
+      },
       "intro": "Ela aponta para um lugar que já não existe. Quem a segue cai no vazio.",
       "challenges": [
         {
@@ -96,17 +190,90 @@
           "answer": 0,
           "hint": "Rust exige que nenhuma referência viva mais do que o dado ao qual aponta.",
           "explanation": "O borrow checker rejeita em compilação: a referência não pode sobreviver a `vida`. A solução idiomática é retornar o valor (`-> i32`)."
+        },
+        {
+          "tag": "memory",
+          "prompt": "Qual é uma boa prática logo após `free(p)` em C?",
+          "language": "c",
+          "code": "free(p);\n/* ??? */",
+          "options": [
+            "Atribuir p = NULL para não usar o ponteiro pendente por engano",
+            "Chamar free(p) de novo por garantia",
+            "Imprimir *p para conferir",
+            "Nada: p continua válido"
+          ],
+          "answer": 0,
+          "hint": "Um ponteiro nulo pode ser testado; um pendente, não.",
+          "explanation": "Zerar o ponteiro torna o erro detectável (if (p)) e faz um free(NULL) acidental ser inofensivo. Ainda assim, cópias do ponteiro continuam pendentes."
         }
       ],
       "lesson": {
         "event": "Você baniu a Sombra do Ponteiro Pendente.",
-        "practice": "Você aprendeu por que nunca devolver endereços de variáveis locais em C, e como o borrow checker e as lifetimes do Rust bloqueiam esse erro na compilação."
+        "practice": "Você aprendeu por que nunca devolver endereços de variáveis locais em C, e como o borrow checker e as lifetimes do Rust bloqueiam esse erro na compilação.",
+        "kidsPractice": "Você aprendeu que ponteiros guardam endereços de memória, que usar um endereço de algo que já foi apagado é um bug perigoso, e que o compilador do Rust encontra esse erro antes de o programa rodar."
       },
-      "skills": ["Stack vs. heap", "Ponteiros pendentes", "Lifetimes e borrow checker"]
+      "skills": [
+        "Stack vs. heap",
+        "Ponteiros pendentes",
+        "Lifetimes e borrow checker"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "memory",
+          "prompt": "Um ponteiro, em programação, é como...",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Um papel com o endereço de uma casa: mostra onde a informação mora",
+            "Um dedo apontando para a tela",
+            "Uma flecha de verdade",
+            "Um tipo de número decimal"
+          ],
+          "answer": 0,
+          "hint": "Ele não é a casa, é o endereço dela.",
+          "explanation": "Um ponteiro não guarda a informação em si: guarda o endereço de onde ela mora na memória, como um papel com o endereço da casa de um amigo."
+        },
+        {
+          "tag": "memory",
+          "prompt": "E se você seguir o endereço de uma casa que já foi demolida?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Você encontra algo errado ou nada: é um ponteiro pendente, um bug perigoso",
+            "A casa é reconstruída sozinha",
+            "Você ganha pontos extras",
+            "Nada de mais, sempre funciona"
+          ],
+          "answer": 0,
+          "hint": "O endereço continua no papel, mas a casa...",
+          "explanation": "O papel ainda tem o endereço, mas a casa não existe mais. Lá pode morar outra coisa! Usar esse endereço velho (ponteiro pendente) faz o programa ler lixo ou travar."
+        },
+        {
+          "tag": "memory",
+          "prompt": "No Rust, quem avisa sobre esse tipo de erro antes de o programa rodar?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "O compilador, com o verificador de empréstimos (borrow checker)",
+            "O mouse",
+            "Ninguém, só dá para descobrir depois",
+            "A impressora"
+          ],
+          "answer": 0,
+          "hint": "Quem revisa o código antes de ele virar programa?",
+          "explanation": "O compilador é como uma professora que revisa o trabalho antes da apresentação. O borrow checker do Rust confere se nenhum endereço é usado depois que a informação deixou de existir."
+        }
+      ]
     },
     {
       "id": "quimera-corrida",
-      "enemy": { "name": "Quimera da Condição de Corrida", "hp": 110, "attack": 26, "color": "#e0525b", "shape": "hydra" },
+      "enemy": {
+        "name": "Quimera da Condição de Corrida",
+        "hp": 110,
+        "attack": 26,
+        "color": "#e0525b",
+        "shape": "hydra"
+      },
       "intro": "Duas cabeças disputam o mesmo contador. Às vezes ganha uma, às vezes outra, e o resultado nunca é o mesmo.",
       "challenges": [
         {
@@ -138,17 +305,90 @@
           "answer": 0,
           "hint": "Contagem de referências atômica + exclusão mútua.",
           "explanation": "Arc é seguro entre threads (Send + Sync) e Mutex serializa o acesso. Rc/RefCell não são thread-safe, e o compilador recusa."
+        },
+        {
+          "tag": "concurrency",
+          "prompt": "Por que o compilador do Rust recusa enviar um `Rc<T>` para outra thread?",
+          "language": "rust",
+          "code": "let dados = Rc::new(vec![1, 2, 3]);\nthread::spawn(move || println!(\"{:?}\", dados)); // erro",
+          "options": [
+            "Rc usa contagem de referências não atômica e não implementa Send; use Arc",
+            "Rc só funciona com números",
+            "Threads não aceitam vetores",
+            "É um bug do compilador"
+          ],
+          "answer": 0,
+          "hint": "Pense no contador interno de referências.",
+          "explanation": "Duas threads alterando o contador do Rc ao mesmo tempo causariam uma corrida. Arc usa operações atômicas e é Send + Sync."
         }
       ],
       "lesson": {
         "event": "Você domou a Quimera da Condição de Corrida.",
-        "practice": "Você aprendeu que operações como `+=` não são atômicas e que dados compartilhados entre threads precisam de mutex ou atômicos (em Rust, `Arc<Mutex<T>>`)."
+        "practice": "Você aprendeu que operações como `+=` não são atômicas e que dados compartilhados entre threads precisam de mutex ou atômicos (em Rust, `Arc<Mutex<T>>`).",
+        "kidsPractice": "Você aprendeu que, quando várias partes de um programa mexem na mesma informação ao mesmo tempo, o resultado pode sair errado (condição de corrida), e que travas (mutex) organizam a vez de cada um."
       },
-      "skills": ["Condições de corrida", "Mutex e atomicidade", "Arc<Mutex<T>> em Rust"]
+      "skills": [
+        "Condições de corrida",
+        "Mutex e atomicidade",
+        "Arc<Mutex<T>> em Rust"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "concurrency",
+          "prompt": "Duas pessoas escrevem no mesmo quadro ao mesmo tempo e uma apaga o que a outra fez. Em programação, isso se chama...",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Condição de corrida",
+            "Laço infinito",
+            "Variável",
+            "Comentário"
+          ],
+          "answer": 0,
+          "hint": "As duas estão correndo para escrever primeiro.",
+          "explanation": "Quando duas partes do programa (threads) mexem na mesma informação ao mesmo tempo, o resultado depende de quem chega primeiro: é uma condição de corrida, e o resultado sai bagunçado."
+        },
+        {
+          "tag": "concurrency",
+          "prompt": "Como evitar essa bagunça no quadro?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Usar uma trava (mutex): só quem está com o giz escreve, como o bastão da fala numa roda de conversa",
+            "Escrever mais rápido",
+            "Usar duas cores de giz",
+            "Desligar a luz da sala"
+          ],
+          "answer": 0,
+          "hint": "Numa roda de conversa, só fala quem está com o objeto.",
+          "explanation": "Um mutex é como o bastão da fala: só quem está com ele pode mexer na informação. Quando termina, passa a vez. Assim ninguém apaga o trabalho do outro."
+        },
+        {
+          "tag": "concurrency",
+          "prompt": "Duas threads somam +1 num placar, 3 vezes cada, sem trava. O placar final pode ficar menor que 6?",
+          "language": "text",
+          "code": "placar = 0\n# thread A: placar += 1 (3 vezes)\n# thread B: placar += 1 (3 vezes)",
+          "options": [
+            "Sim, porque uma pode sobrescrever a soma da outra",
+            "Não, sempre dá 6",
+            "Sim, porque o computador erra contas",
+            "Não, sempre dá 3"
+          ],
+          "answer": 0,
+          "hint": "Somar 1 é: ler o valor, somar, escrever de volta.",
+          "explanation": "Somar 1 tem três passos: ler, somar e escrever. Se as duas leem o 2 ao mesmo tempo, ambas escrevem 3, e uma soma se perde. Por isso o placar pode terminar em 4 ou 5."
+        }
+      ]
     },
     {
       "id": "tita-cache",
-      "enemy": { "name": "Titã do Cache Miss", "hp": 110, "attack": 26, "color": "#ffd36b", "shape": "golem" },
+      "enemy": {
+        "name": "Titã do Cache Miss",
+        "hp": 110,
+        "attack": 26,
+        "color": "#ffd36b",
+        "shape": "golem"
+      },
       "intro": "Um gigante que salta pela memória de forma aleatória, desperdiçando cada linha de cache que toca.",
       "challenges": [
         {
@@ -171,21 +411,99 @@
           "prompt": "Qual é a complexidade de buscar um item em cada estrutura?",
           "language": "text",
           "code": "1) lista desordenada\n2) array ordenado com busca binária\n3) tabela hash (caso médio)",
-          "options": ["O(n), O(log n), O(1)", "O(1), O(n), O(log n)", "O(n), O(n), O(n)", "O(log n), O(1), O(n)"],
+          "options": [
+            "O(n), O(log n), O(1)",
+            "O(1), O(n), O(log n)",
+            "O(n), O(n), O(n)",
+            "O(log n), O(1), O(n)"
+          ],
           "answer": 0,
           "hint": "Busca binária corta o espaço pela metade a cada passo.",
           "explanation": "Lista exige varredura linear; busca binária é logarítmica; hash acessa o balde diretamente em tempo médio constante."
+        },
+        {
+          "tag": "performance",
+          "prompt": "Por que percorrer um array contíguo costuma ser mais rápido do que percorrer uma lista ligada?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "O array tem localidade espacial: elementos vizinhos chegam juntos na mesma linha de cache",
+            "Listas ligadas não podem ser percorridas",
+            "Arrays usam menos bits por número",
+            "O compilador proíbe otimizar listas"
+          ],
+          "answer": 0,
+          "hint": "Onde ficam os nós de uma lista ligada na memória?",
+          "explanation": "Nós de lista ligada ficam espalhados pelo heap, e cada salto pode ser um cache miss. O array traz vários elementos por linha de cache e o prefetcher acerta o padrão."
         }
       ],
       "lesson": {
         "event": "Você derrubou o Titã do Cache Miss.",
-        "practice": "Você aprendeu que a ordem de acesso à memória importa (localidade de cache) e a comparar estruturas pela complexidade de busca (O(n), O(log n), O(1))."
+        "practice": "Você aprendeu que a ordem de acesso à memória importa (localidade de cache) e a comparar estruturas pela complexidade de busca (O(n), O(log n), O(1)).",
+        "kidsPractice": "Você aprendeu que o computador fica mais rápido guardando o que usa muito por perto (cache) e que buscar dividindo ao meio (busca binária) encontra coisas com poucos passos."
       },
-      "skills": ["Localidade de cache", "Complexidade de algoritmos (Big-O)", "Estruturas de dados"]
+      "skills": [
+        "Localidade de cache",
+        "Complexidade de algoritmos (Big-O)",
+        "Estruturas de dados"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "performance",
+          "prompt": "O cache do processador é como...",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Uma gaveta pertinho de você, com as coisas que você mais usa",
+            "Uma lixeira",
+            "Um tipo de vírus",
+            "A tela do computador"
+          ],
+          "answer": 0,
+          "hint": "O que é mais rápido: pegar o lápis na mesa ou no armário de outra sala?",
+          "explanation": "Pegar o lápis na sua mesa é rápido; ir até o armário de outra sala demora. O cache é a gaveta pertinho do processador: guarda as informações mais usadas para não precisar buscar longe toda hora."
+        },
+        {
+          "tag": "performance",
+          "prompt": "Num jogo de adivinhar um número de 1 a 100, com as dicas \"maior\" ou \"menor\", qual é o melhor primeiro chute?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "50",
+            "1",
+            "100",
+            "7"
+          ],
+          "answer": 0,
+          "hint": "Qual chute elimina mais possibilidades de uma vez?",
+          "explanation": "Chutando 50, você corta metade das opções de uma vez, seja qual for a dica. Repetindo isso, você acha qualquer número em no máximo 7 tentativas! Esse truque se chama busca binária."
+        },
+        {
+          "tag": "performance",
+          "prompt": "Para achar um nome num dicionário em ordem alfabética, abrir no meio e ir dividindo é muito mais rápido do que olhar página por página. Por quê?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Porque a cada passo metade das páginas é descartada",
+            "Porque o dicionário fica mais leve",
+            "Porque olhar página por página é proibido",
+            "Porque as letras do meio são maiores"
+          ],
+          "answer": 0,
+          "hint": "Quantas páginas sobram depois de cada divisão?",
+          "explanation": "Dividir ao meio descarta metade das páginas a cada passo: 1000, 500, 250, 125... Olhando uma por uma, você poderia precisar de 1000 passos. Escolher o jeito certo de buscar deixa os programas muito mais rápidos."
+        }
+      ]
     },
     {
       "id": "ouroboros-deadlock",
-      "enemy": { "name": "Ouroboros do Deadlock", "hp": 120, "attack": 28, "color": "#3fbf7f", "shape": "kraken" },
+      "enemy": {
+        "name": "Ouroboros do Deadlock",
+        "hp": 120,
+        "attack": 28,
+        "color": "#3fbf7f",
+        "shape": "kraken"
+      },
       "intro": "A serpente que morde a própria cauda. Cada uma de suas metades espera a outra soltar... para sempre.",
       "challenges": [
         {
@@ -217,14 +535,85 @@
           "answer": 0,
           "hint": "O sistema de tipos garante acesso exclusivo, não a ordem em que você pede os locks.",
           "explanation": "O sistema de tipos garante que dados compartilhados mutáveis passem por sincronização. A ordem dos locks continua responsabilidade do design."
+        },
+        {
+          "tag": "concurrency",
+          "prompt": "Qual destas é uma das condições necessárias para ocorrer um deadlock?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Posse e espera: segurar um recurso enquanto espera por outro",
+            "Usar mais de quatro núcleos de CPU",
+            "Declarar variáveis globais",
+            "Compilar em modo release"
+          ],
+          "answer": 0,
+          "hint": "Pense nas condições de Coffman.",
+          "explanation": "As quatro condições de Coffman são: exclusão mútua, posse e espera, ausência de preempção e espera circular. Quebrar qualquer uma impede o deadlock."
         }
       ],
       "lesson": {
         "event": "Você quebrou o ciclo do Ouroboros do Deadlock.",
-        "practice": "Você aprendeu que deadlocks nascem de espera circular e se evitam com ordem global de locks, e a diferença entre o que o compilador do Rust garante (sem data races) e o que depende do design."
+        "practice": "Você aprendeu que deadlocks nascem de espera circular e se evitam com ordem global de locks, e a diferença entre o que o compilador do Rust garante (sem data races) e o que depende do design.",
+        "kidsPractice": "Você aprendeu o que é um deadlock (quando todos esperam uns pelos outros para sempre) e que combinar uma ordem ou soltar e tentar de novo evita o impasse."
       },
-      "skills": ["Deadlocks", "Ordem de aquisição de locks", "Garantias de Send/Sync"]
+      "skills": [
+        "Deadlocks",
+        "Ordem de aquisição de locks",
+        "Garantias de Send/Sync"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "concurrency",
+          "prompt": "Ana segura o lápis e espera a borracha. Bia segura a borracha e espera o lápis. Ninguém solta. Isso é um...",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Deadlock (impasse)",
+            "Laço for",
+            "Erro de digitação",
+            "Comentário"
+          ],
+          "answer": 0,
+          "hint": "As duas ficam paradas esperando para sempre.",
+          "explanation": "Deadlock é um impasse: cada uma segura algo que a outra precisa e ninguém solta. As duas ficam esperando para sempre, e o programa congela."
+        },
+        {
+          "tag": "concurrency",
+          "prompt": "Qual combinado resolve o impasse entre Ana e Bia de vez?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Todo mundo pega primeiro o lápis e depois a borracha, sempre nessa ordem",
+            "Cada uma pega o que quiser, quando quiser",
+            "Comprar um lápis maior",
+            "Gritar mais alto"
+          ],
+          "answer": 0,
+          "hint": "Se todos seguem a mesma ordem, alguém consegue pegar tudo.",
+          "explanation": "Se todas seguem a mesma ordem (primeiro o lápis, depois a borracha), quem pega o lápis primeiro consegue também a borracha, termina e solta tudo. O círculo de espera nunca se forma."
+        },
+        {
+          "tag": "concurrency",
+          "prompt": "Qual destas regras também evita impasses?",
+          "language": "text",
+          "code": "",
+          "options": [
+            "Se não conseguir pegar tudo o que precisa, solte o que pegou e tente de novo depois",
+            "Nunca soltar nada",
+            "Esperar para sempre",
+            "Pegar as coisas dos outros à força"
+          ],
+          "answer": 0,
+          "hint": "Às vezes, dar um passo para trás ajuda.",
+          "explanation": "Soltar o que pegou e tentar de novo mais tarde dá a vez para o outro terminar. Programas usam essa ideia com travas que \"tentam\" pegar o recurso sem ficar presas esperando."
+        }
+      ]
     }
   ],
-  "skills": ["Gerenciamento de memória", "Concorrência", "Arquitetura de sistemas"]
+  "skills": [
+    "Gerenciamento de memória",
+    "Concorrência",
+    "Arquitetura de sistemas"
+  ]
 }

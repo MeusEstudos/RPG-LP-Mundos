@@ -19,10 +19,14 @@ PWA de RPG 3D low-poly, **offline-first**, feito para arte-educação em program
   - **Kaito, o Tecelão Assíncrono** (JavaScript/TypeScript): dano x1,5 em assíncrono, web e DOM, `Promise.all` dá golpe duplo, fica confuso com coerção de tipos sem a Armadura TypeScript, mais lento no mapa (node_modules).
   - **Valkyrie Ferrum, a Guardiã da Memória** (Rust): dano x1,6 e resistência em memória e concorrência (Borrow Checker), mas gasta o primeiro golpe compilando e é inflexível com erros.
 - **Mestre do Jogo (Game Master Engine)**: narra, administra turnos, adapta a dificuldade (dicas e inimigos mais fracos se você erra seguido; inimigos mais fortes em sequências de acertos) e registra o Diário de Bordo.
-- **14 batalhas com problemas reais**: laço infinito, off-by-one, recursão sem caso base, memoização, tipagem, event loop, coerção, `fetch` e CORS, `Promise.all`, DOM e XSS, vazamento de memória, ponteiro pendente, condição de corrida, cache e Big-O, deadlock.
+- **14 batalhas com problemas reais** (versões técnicas e infantis): laço infinito, off-by-one, recursão sem caso base, memoização, tipagem, event loop, coerção, `fetch` e CORS, `Promise.all`, DOM e XSS, vazamento de memória, ponteiro pendente, condição de corrida, cache e Big-O, deadlock.
 - **"O que aprendi até agora?"**: botão no HUD (atalho `J`) que pausa o jogo com GSAP e traduz cada evento vivido para a prática real.
 - **Grimório do Mestre**: importar roteiros `.json`, criar roteiros em formulário visual, exportar e remover. Tudo salvo no `localStorage`.
 - **Certificado Simbólico de Trajetória** em PDF (jsPDF), gerado offline, com nome, data, mapa, personagem e competências dominadas.
+- **Perfis de jogador** no mesmo aparelho, cada um com faixa etária, partida salva, **histórico de partidas** e **ranking de pontos** (acertos com bônus de sequência, cubos, bugs derrotados e campanhas concluídas).
+- **Perfil infantil (até 15 anos)**: perguntas próprias (`kidsChallenges`) com explicações passo a passo e analogias do dia a dia, fichas de personagem em linguagem simples, dicas automáticas e bugs mais fracos.
+- **Perguntas únicas**: cada pergunta aparece uma só vez por partida (3 por batalha, 84 no total entre os dois perfis). Se as perguntas acabam antes do inimigo cair, ele recua e a pessoa segue em frente; ninguém perde a partida.
+- **Retomar de onde parou**: o jogo salva a tela e a partida (posição, inimigos, cubos, pontos) e reabre no mesmo lugar. Sair pelo botão voltar, fechar a aba ou encerrar uma partida pede confirmação.
 - **PWA**: manifest, service worker (Workbox) com precache de todos os scripts e assets, instalável e 100% offline após o primeiro acesso.
 
 ## Estrutura de pastas

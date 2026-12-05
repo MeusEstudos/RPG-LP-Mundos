@@ -47,7 +47,11 @@ export class Input {
       const r = joyEl.getBoundingClientRect();
       cx = r.left + r.width / 2;
       cy = r.top + r.height / 2;
-      joyEl.setPointerCapture(e.pointerId);
+      try {
+        joyEl.setPointerCapture(e.pointerId);
+      } catch {
+        /* ponteiro sintético ou já liberado */
+      }
       move(e);
     });
     const move = (e) => {

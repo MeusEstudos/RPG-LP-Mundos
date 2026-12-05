@@ -24,7 +24,8 @@ const KW = {
 
 export function highlight(code, lang) {
   if (!lang || lang === 'text') return esc(code);
-  let s = esc(code);
+  // escapa sem gerar entidades com '#' (que seriam confundidas com comentários)
+  let s = String(code).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const kw = KW[lang];
   // comentários e strings primeiro, protegidos com marcadores
   const store = [];
@@ -33,7 +34,7 @@ export function highlight(code, lang) {
     return `\u0000${store.length - 1}\u0000`;
   };
   s = s.replace(/(#[^\n]*|\/\/[^\n]*)/g, (m) => (lang === 'html' || (m.startsWith('#') && lang !== 'python') ? m : keep('com')(m)));
-  s = s.replace(/(&quot;.*?&quot;|&#39;.*?&#39;)/g, keep('str'));
+  s = s.replace(/(&quot;.*?&quot;|'[^'\n]*')/g, keep('str'));
   if (kw) s = s.replace(new RegExp(`\\b(${kw})\\b`, 'g'), '<span class="tok-kw">$1</span>');
   s = s.replace(/(?<![\u0000\w])(\d+(?:\.\d+)?)(?![\w\u0000])/g, '<span class="tok-num">$1</span>');
   s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => store[+i]);

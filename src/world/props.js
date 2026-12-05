@@ -47,7 +47,7 @@ const glowTex = (() => {
 })();
 
 export function makeGlow(color, size = 2.5) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
   s.scale.setScalar(size);
   return s;
 }

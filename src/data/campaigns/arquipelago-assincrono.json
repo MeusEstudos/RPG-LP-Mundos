@@ -13,16 +13,37 @@
   ],
   "outro": "As marés se acalmam. Cada promessa foi cumprida ou tratada. O Arquipélago agora responde em tempo real.",
   "lore": [
-    { "title": "Event Loop", "text": "JavaScript roda em uma thread principal. O event loop pega tarefas da fila quando a pilha de chamadas está vazia." },
-    { "title": "Promise", "text": "Uma Promise representa um valor futuro: pending, fulfilled ou rejected. `.then` e `await` reagem ao resultado." },
-    { "title": "JSON", "text": "JSON é texto. `JSON.parse` transforma texto em objeto e `JSON.stringify` faz o caminho inverso." },
-    { "title": "HTTP", "text": "Códigos 2xx indicam sucesso, 4xx erro do cliente (ex.: 404) e 5xx erro do servidor." },
-    { "title": "DOM", "text": "O DOM é a árvore de objetos que representa a página. `document.querySelector` busca elementos nela." }
+    {
+      "title": "Event Loop",
+      "text": "JavaScript roda em uma thread principal. O event loop pega tarefas da fila quando a pilha de chamadas está vazia."
+    },
+    {
+      "title": "Promise",
+      "text": "Uma Promise representa um valor futuro: pending, fulfilled ou rejected. `.then` e `await` reagem ao resultado."
+    },
+    {
+      "title": "JSON",
+      "text": "JSON é texto. `JSON.parse` transforma texto em objeto e `JSON.stringify` faz o caminho inverso."
+    },
+    {
+      "title": "HTTP",
+      "text": "Códigos 2xx indicam sucesso, 4xx erro do cliente (ex.: 404) e 5xx erro do servidor."
+    },
+    {
+      "title": "DOM",
+      "text": "O DOM é a árvore de objetos que representa a página. `document.querySelector` busca elementos nela."
+    }
   ],
   "encounters": [
     {
       "id": "kraken-event-loop",
-      "enemy": { "name": "Kraken do Event Loop", "hp": 100, "attack": 22, "color": "#3fb8ff", "shape": "kraken" },
+      "enemy": {
+        "name": "Kraken do Event Loop",
+        "hp": 100,
+        "attack": 22,
+        "color": "#3fb8ff",
+        "shape": "kraken"
+      },
       "intro": "Tentáculos saem da névoa, cada um carregando uma tarefa. O Kraken embaralha a ordem de tudo.",
       "challenges": [
         {
@@ -30,7 +51,12 @@
           "prompt": "Em que ordem as letras aparecem no console?",
           "language": "javascript",
           "code": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');",
-          "options": ["A D C B", "A B C D", "A C D B", "A D B C"],
+          "options": [
+            "A D C B",
+            "A B C D",
+            "A C D B",
+            "A D B C"
+          ],
           "answer": 0,
           "hint": "Código síncrono primeiro, depois micro-tarefas (Promises), depois tarefas (setTimeout).",
           "explanation": "A e D são síncronos. O `.then` entra na fila de micro-tarefas, que esvazia antes da fila de tarefas onde está o setTimeout."
@@ -49,17 +75,90 @@
           "answer": 0,
           "hint": "Quantas threads executam o seu JavaScript na página?",
           "explanation": "Trabalho síncrono longo monopoliza a única thread. Use Web Workers ou divida o trabalho em partes assíncronas."
+        },
+        {
+          "tag": "async",
+          "prompt": "O que é impresso, em ordem?",
+          "language": "javascript",
+          "code": "setTimeout(() => console.log(1), 100);\nsetTimeout(() => console.log(2), 0);\nconsole.log(3);",
+          "options": [
+            "3, 2, 1",
+            "1, 2, 3",
+            "2, 3, 1",
+            "3, 1, 2"
+          ],
+          "answer": 0,
+          "hint": "Síncrono primeiro; depois os timers por ordem de vencimento.",
+          "explanation": "console.log(3) é síncrono. Os timers vão para a fila e disparam por ordem de tempo: o de 0 ms antes do de 100 ms."
         }
       ],
       "lesson": {
         "event": "Você domou o Kraken do Event Loop.",
-        "practice": "Você aprendeu a ordem de execução do JavaScript (pilha, micro-tarefas, tarefas) e por que código síncrono pesado congela a interface."
+        "practice": "Você aprendeu a ordem de execução do JavaScript (pilha, micro-tarefas, tarefas) e por que código síncrono pesado congela a interface.",
+        "kidsPractice": "Você aprendeu que o JavaScript pode agendar tarefas para depois (como um despertador) e continuar trabalhando, e que tarefas muito longas travam a página porque ela atende uma fila de cada vez."
       },
-      "skills": ["Event loop", "Micro-tarefas vs. tarefas", "Thread principal"]
+      "skills": [
+        "Event loop",
+        "Micro-tarefas vs. tarefas",
+        "Thread principal"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "async",
+          "prompt": "Em que ordem as mensagens aparecem?",
+          "language": "javascript",
+          "code": "console.log('Acordar');\nsetTimeout(() => console.log('Lanche'), 1000);\nconsole.log('Escola');",
+          "options": [
+            "Acordar, Escola, Lanche",
+            "Acordar, Lanche, Escola",
+            "Lanche, Acordar, Escola",
+            "Escola, Acordar, Lanche"
+          ],
+          "answer": 0,
+          "hint": "O setTimeout funciona como um despertador.",
+          "explanation": "O `setTimeout` é como programar um despertador para daqui a 1 segundo. O código não fica parado esperando: ele continua e mostra \"Escola\". Quando o despertador toca, aparece \"Lanche\"."
+        },
+        {
+          "tag": "async",
+          "prompt": "Por que um site pode travar se fizer uma conta gigante de uma vez só?",
+          "language": "javascript",
+          "code": "",
+          "options": [
+            "Porque o JavaScript da página faz uma coisa por vez, como um caixa com uma fila só",
+            "Porque a internet acabou",
+            "Porque o teclado ficou lento",
+            "Porque o site ficou com sono"
+          ],
+          "answer": 0,
+          "hint": "Quantas pessoas atendem na fila principal?",
+          "explanation": "A página tem uma fila principal de tarefas, como um caixa de supermercado com um atendente só. Se uma tarefa demora muito, todo mundo atrás espera, inclusive os cliques e a animação da tela."
+        },
+        {
+          "tag": "async",
+          "prompt": "O que significa \"assíncrono\"?",
+          "language": "javascript",
+          "code": "",
+          "options": [
+            "Começar uma tarefa e fazer outras coisas enquanto espera o resultado",
+            "Fazer tudo ao mesmo tempo sem esperar nada",
+            "Fazer as coisas de trás para frente",
+            "Desligar o computador"
+          ],
+          "answer": 0,
+          "hint": "Pense em colocar pipoca no micro-ondas.",
+          "explanation": "É como colocar a pipoca no micro-ondas e, enquanto ela estoura, arrumar a mesa. Você não fica parado olhando: continua fazendo outras coisas e volta quando o micro-ondas apita."
+        }
+      ]
     },
     {
       "id": "sereia-coercao",
-      "enemy": { "name": "Sereia da Coerção", "hp": 100, "attack": 22, "color": "#ff8fd1", "shape": "fairy" },
+      "enemy": {
+        "name": "Sereia da Coerção",
+        "hp": 100,
+        "attack": 22,
+        "color": "#ff8fd1",
+        "shape": "fairy"
+      },
       "intro": "Uma canção confusa ecoa: \"Um array mais um objeto é igual a...?\" Quem tenta adivinhar perde o rumo.",
       "challenges": [
         {
@@ -91,17 +190,90 @@
           "answer": 0,
           "hint": "TypeScript verifica tipos antes de o código rodar.",
           "explanation": "O compilador do TypeScript rejeita o argumento string para um parâmetro number, encontrando o bug antes da execução."
+        },
+        {
+          "tag": "types",
+          "prompt": "Qual é o resultado de `typeof NaN`?",
+          "language": "javascript",
+          "code": "console.log(typeof NaN);",
+          "options": [
+            "'number'",
+            "'NaN'",
+            "'undefined'",
+            "'object'"
+          ],
+          "answer": 0,
+          "hint": "NaN significa Not-a-Number, mas...",
+          "explanation": "Ironia clássica: NaN é um valor do tipo number que representa um resultado numérico inválido. Use Number.isNaN(x) para testá-lo."
         }
       ],
       "lesson": {
         "event": "Você resistiu ao canto da Sereia da Coerção.",
-        "practice": "Você aprendeu como o JavaScript converte tipos implicitamente, por que preferir `===` a `==`, e como o TypeScript bloqueia esses erros na compilação."
+        "practice": "Você aprendeu como o JavaScript converte tipos implicitamente, por que preferir `===` a `==`, e como o TypeScript bloqueia esses erros na compilação.",
+        "kidsPractice": "Você aprendeu que o JavaScript às vezes converte tipos sozinho (coerção), que texto + número vira texto, e que `===` compara valor e tipo com segurança."
       },
-      "skills": ["Coerção de tipos", "== vs ===", "TypeScript"]
+      "skills": [
+        "Coerção de tipos",
+        "== vs ===",
+        "TypeScript"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "types",
+          "prompt": "No JavaScript, o que aparece quando juntamos '5' + 2?",
+          "language": "javascript",
+          "code": "console.log('5' + 2);",
+          "options": [
+            "'52'",
+            "7",
+            "3",
+            "Dá erro"
+          ],
+          "answer": 0,
+          "hint": "Um dos dois está entre aspas...",
+          "explanation": "Quando um texto encontra o sinal de mais, o JavaScript cola as coisas como texto: '5' + 2 vira '52'. Ele não faz a conta, porque '5' com aspas é texto."
+        },
+        {
+          "tag": "types",
+          "prompt": "E com o sinal de menos?",
+          "language": "javascript",
+          "code": "console.log('5' - 2);",
+          "options": [
+            "3",
+            "'52'",
+            "'5-2'",
+            "Dá erro"
+          ],
+          "answer": 0,
+          "hint": "Dá para \"tirar\" pedaços de um texto?",
+          "explanation": "O sinal de menos só faz sentido com números, então o JavaScript transforma '5' em 5 e calcula 5 - 2 = 3. Essas conversões escondidas se chamam coerção e confundem muita gente!"
+        },
+        {
+          "tag": "types",
+          "prompt": "Qual sinal compara duas coisas checando o valor E o tipo, sem confusão?",
+          "language": "javascript",
+          "code": "",
+          "options": [
+            "===",
+            "==",
+            "=",
+            "=>"
+          ],
+          "answer": 0,
+          "hint": "Ele tem três tracinhos.",
+          "explanation": "O `==` compara como quem olha só a cor de duas camisetas. O `===` olha a cor e o tamanho: o valor e o tipo. Por isso '5' === 5 é falso. Use `===` para evitar surpresas."
+        }
+      ]
     },
     {
       "id": "guardiao-404",
-      "enemy": { "name": "Guardião do 404", "hp": 100, "attack": 24, "color": "#ffd36b", "shape": "golem" },
+      "enemy": {
+        "name": "Guardião do 404",
+        "hp": 100,
+        "attack": 24,
+        "color": "#ffd36b",
+        "shape": "golem"
+      },
       "intro": "Um portão de pedra com um número gravado: 404. Ele finge que respondeu, mas não entregou nada.",
       "challenges": [
         {
@@ -133,17 +305,90 @@
           "answer": 0,
           "hint": "CORS é uma permissão que o servidor concede.",
           "explanation": "CORS é uma política do navegador: o servidor de destino precisa declarar quais origens podem ler suas respostas."
+        },
+        {
+          "tag": "web",
+          "prompt": "Em uma API REST, qual método HTTP é usado normalmente para criar um novo recurso?",
+          "language": "javascript",
+          "code": "fetch('/api/herois', { method: '???', body: JSON.stringify(novoHeroi) })",
+          "options": [
+            "POST",
+            "GET",
+            "DELETE",
+            "HEAD"
+          ],
+          "answer": 0,
+          "hint": "GET lê, DELETE apaga...",
+          "explanation": "Por convenção REST: GET lê, POST cria, PUT/PATCH atualiza e DELETE remove. O corpo da requisição leva os dados do novo herói."
         }
       ],
       "lesson": {
         "event": "Você atravessou o portão do Guardião do 404.",
-        "practice": "Você aprendeu que `fetch` não rejeita em erros HTTP (é preciso checar `res.ok`) e que CORS é configurado no servidor da API."
+        "practice": "Você aprendeu que `fetch` não rejeita em erros HTTP (é preciso checar `res.ok`) e que CORS é configurado no servidor da API.",
+        "kidsPractice": "Você aprendeu que a internet funciona com pedidos (requisições) e respostas, que URLs são endereços, e que códigos como 404 contam o que aconteceu com o pedido."
       },
-      "skills": ["fetch e tratamento de erros", "Códigos HTTP", "CORS"]
+      "skills": [
+        "fetch e tratamento de erros",
+        "Códigos HTTP",
+        "CORS"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "web",
+          "prompt": "O que significa o erro 404 num site?",
+          "language": "javascript",
+          "code": "",
+          "options": [
+            "Página não encontrada",
+            "Página muito rápida",
+            "Computador sem bateria",
+            "Senha correta"
+          ],
+          "answer": 0,
+          "hint": "É como bater na porta de uma casa que não existe.",
+          "explanation": "404 é o código que o servidor responde quando o endereço pedido não existe, como bater na porta de uma casa que nunca foi construída. Cada resposta da internet tem um número: 200 quer dizer que deu tudo certo."
+        },
+        {
+          "tag": "web",
+          "prompt": "Quando o navegador pede uma página a um servidor, é parecido com...",
+          "language": "javascript",
+          "code": "",
+          "options": [
+            "Fazer um pedido num restaurante e esperar o prato chegar",
+            "Desenhar num caderno",
+            "Dormir e sonhar",
+            "Apagar a luz"
+          ],
+          "answer": 0,
+          "hint": "Alguém pede, alguém prepara e entrega.",
+          "explanation": "O navegador é o cliente que faz o pedido (a requisição). O servidor é a cozinha que prepara e devolve a resposta: a página, uma imagem ou dados do jogo."
+        },
+        {
+          "tag": "web",
+          "prompt": "Qual destes é um endereço de site (URL)?",
+          "language": "javascript",
+          "code": "",
+          "options": [
+            "https://www.exemplo.com.br",
+            "console.log('oi')",
+            "42 + 8",
+            "print('olá')"
+          ],
+          "answer": 0,
+          "hint": "Procure o que começa com https://",
+          "explanation": "Uma URL é o endereço de algo na internet. O `https://` indica o jeito seguro de conversar com o servidor, e o resto diz onde fica a página."
+        }
+      ]
     },
     {
       "id": "dragao-await",
-      "enemy": { "name": "Dragão do Await Sequencial", "hp": 100, "attack": 24, "color": "#e0525b", "shape": "hydra" },
+      "enemy": {
+        "name": "Dragão do Await Sequencial",
+        "hp": 100,
+        "attack": 24,
+        "color": "#e0525b",
+        "shape": "hydra"
+      },
       "intro": "Um dragão lento que só bate uma asa depois que a outra termina. Ele adora fazer tudo em fila.",
       "challenges": [
         {
@@ -175,17 +420,90 @@
           "answer": 0,
           "hint": "Para obter todos os status, existe Promise.allSettled.",
           "explanation": "Promise.all é 'tudo ou nada'. Promise.allSettled devolve o status de cada promessa, com sucesso ou falha."
+        },
+        {
+          "tag": "async",
+          "prompt": "O que uma função `async` devolve quando é chamada?",
+          "language": "javascript",
+          "code": "async function forca() {\n  return 5;\n}\nconst r = forca();",
+          "options": [
+            "Uma Promise que resolve para 5",
+            "O número 5 diretamente",
+            "undefined",
+            "Um erro, pois falta await"
+          ],
+          "answer": 0,
+          "hint": "Toda função async embrulha o retorno.",
+          "explanation": "Funções async sempre devolvem uma Promise. Para obter o 5, use `await forca()` ou `forca().then(...)`."
         }
       ],
       "lesson": {
         "event": "Você superou o Dragão do Await Sequencial.",
-        "practice": "Você aprendeu a paralelizar requisições independentes com `Promise.all` e a escolher `Promise.allSettled` quando falhas parciais são aceitáveis."
+        "practice": "Você aprendeu a paralelizar requisições independentes com `Promise.all` e a escolher `Promise.allSettled` quando falhas parciais são aceitáveis.",
+        "kidsPractice": "Você aprendeu que Promises representam resultados futuros, que `await` espera o resultado, e que fazer pedidos ao mesmo tempo (`Promise.all`) economiza tempo."
       },
-      "skills": ["async/await", "Promise.all e allSettled", "Requisições em paralelo"]
+      "skills": [
+        "async/await",
+        "Promise.all e allSettled",
+        "Requisições em paralelo"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "async",
+          "prompt": "O que a palavra `await` faz?",
+          "language": "javascript",
+          "code": "const pizza = await pedirPizza();\ncomer(pizza);",
+          "options": [
+            "Espera o resultado chegar antes de continuar aquela parte do código",
+            "Apaga a pizza",
+            "Faz o código rodar mais rápido",
+            "Desliga o computador"
+          ],
+          "answer": 0,
+          "hint": "Dá para comer a pizza antes de ela chegar?",
+          "explanation": "`await` quer dizer \"aguarde\". O código espera a pizza chegar antes de chamar `comer(pizza)`. Sem esperar, você tentaria comer uma caixa vazia!"
+        },
+        {
+          "tag": "async",
+          "prompt": "Você precisa buscar 3 figurinhas em 3 lojas diferentes, e cada busca leva 1 minuto. Qual é o jeito mais rápido?",
+          "language": "javascript",
+          "code": "",
+          "options": [
+            "Pedir as 3 ao mesmo tempo e esperar todas (Promise.all)",
+            "Pedir uma, esperar, pedir a outra, esperar...",
+            "Não pedir nenhuma",
+            "Pedir a mesma figurinha 3 vezes"
+          ],
+          "answer": 0,
+          "hint": "Três amigos podem ir às lojas ao mesmo tempo.",
+          "explanation": "Se três amigos forem às lojas ao mesmo tempo, em 1 minuto você tem as 3 figurinhas. Uma de cada vez levaria 3 minutos. Em JavaScript, `Promise.all` dispara os pedidos juntos."
+        },
+        {
+          "tag": "async",
+          "prompt": "Uma Promise (promessa) em JavaScript é como...",
+          "language": "javascript",
+          "code": "",
+          "options": [
+            "Uma senha de espera: promete que o resultado vai chegar, ou avisa se der erro",
+            "Um número que nunca muda",
+            "Uma imagem do site",
+            "Um tipo de laço infinito"
+          ],
+          "answer": 0,
+          "hint": "Pense na senha que você pega na padaria.",
+          "explanation": "Na padaria você pega uma senha e espera ser chamado. A Promise é essa senha: ela representa um resultado que ainda vai chegar. Pode dar certo (resolvida) ou dar errado (rejeitada)."
+        }
+      ]
     },
     {
       "id": "sombra-dom",
-      "enemy": { "name": "Sombra do DOM Nulo", "hp": 100, "attack": 24, "color": "#9b6bff", "shape": "ghost" },
+      "enemy": {
+        "name": "Sombra do DOM Nulo",
+        "hp": 100,
+        "attack": 24,
+        "color": "#9b6bff",
+        "shape": "ghost"
+      },
       "intro": "Uma sombra sem forma: você tenta tocá-la e só encontra `null`.",
       "challenges": [
         {
@@ -217,14 +535,84 @@
           "answer": 0,
           "hint": "Uma dessas propriedades trata tudo como texto puro.",
           "explanation": "`textContent` não interpreta HTML, então tags maliciosas viram texto inofensivo. innerHTML com dados do usuário abre brecha para XSS."
+        },
+        {
+          "tag": "dom",
+          "prompt": "Uma lista tem 500 botões. Qual é a forma mais eficiente de tratar os cliques?",
+          "language": "html",
+          "code": "<ul id=\"inventario\">\n  <li><button data-item=\"1\">Usar</button></li>\n  <!-- ... mais 499 ... -->\n</ul>",
+          "options": [
+            "Um único listener no <ul> usando event.target (delegação de eventos)",
+            "Um setInterval verificando cliques",
+            "500 listeners criados com onclick em strings",
+            "Recriar a lista a cada clique"
+          ],
+          "answer": 0,
+          "hint": "Eventos de clique sobem (bubbling) pela árvore do DOM.",
+          "explanation": "Com delegação, um só listener no elemento pai recebe os cliques que sobem dos filhos. Menos memória e funciona até para itens adicionados depois."
         }
       ],
       "lesson": {
         "event": "Você iluminou a Sombra do DOM Nulo.",
-        "practice": "Você aprendeu que scripts precisam esperar o DOM (`defer`/DOMContentLoaded) e que `textContent` protege contra XSS ao exibir dados do usuário."
+        "practice": "Você aprendeu que scripts precisam esperar o DOM (`defer`/DOMContentLoaded) e que `textContent` protege contra XSS ao exibir dados do usuário.",
+        "kidsPractice": "Você aprendeu que a página é uma árvore de elementos (o DOM), que o JavaScript pode encontrar e mudar esses elementos, e que eventos como cliques avisam quando algo acontece."
       },
-      "skills": ["Manipulação do DOM", "Carregamento de scripts", "Prevenção de XSS"]
+      "skills": [
+        "Manipulação do DOM",
+        "Carregamento de scripts",
+        "Prevenção de XSS"
+      ],
+      "kidsChallenges": [
+        {
+          "tag": "dom",
+          "prompt": "O que este código faz na página?",
+          "language": "javascript",
+          "code": "document.querySelector('#titulo').textContent = 'Olá, aventureira!';",
+          "options": [
+            "Troca o texto do título para 'Olá, aventureira!'",
+            "Apaga a página inteira",
+            "Abre outro site",
+            "Faz o computador falar"
+          ],
+          "answer": 0,
+          "hint": "querySelector procura um elemento na página.",
+          "explanation": "A página é como uma caixa de brinquedos organizada, chamada DOM. O `querySelector('#titulo')` encontra o brinquedo com o nome \"titulo\", e `textContent` troca o que está escrito nele."
+        },
+        {
+          "tag": "dom",
+          "prompt": "Qual código faz o personagem pular quando o botão é clicado?",
+          "language": "javascript",
+          "code": "",
+          "options": [
+            "botao.addEventListener('click', pular)",
+            "botao.pular = 'click'",
+            "click(botao) = pular",
+            "pular.addEventListener(botao)"
+          ],
+          "answer": 0,
+          "hint": "Queremos \"ouvir\" o evento de clique no botão.",
+          "explanation": "`addEventListener` coloca um \"ouvido\" no botão: quando acontecer um clique ('click'), ele chama a função `pular`. Eventos são como avisos de que algo aconteceu."
+        },
+        {
+          "tag": "dom",
+          "prompt": "O código procura um botão que ainda não apareceu na página. O resultado é...",
+          "language": "javascript",
+          "code": "const botao = document.querySelector('#jogar');\nconsole.log(botao);",
+          "options": [
+            "null (nada encontrado)",
+            "O botão aparece sozinho",
+            "O número 0",
+            "A palavra 'jogar'"
+          ],
+          "answer": 0,
+          "hint": "É como procurar um amigo antes de ele chegar na festa.",
+          "explanation": "Procurar um amigo antes de ele chegar na festa não dá certo: você não encontra ninguém. No JavaScript, \"nada encontrado\" é `null`. Por isso o código precisa rodar depois que a página carregou."
+        }
+      ]
     }
   ],
-  "skills": ["JavaScript assíncrono", "APIs web"]
+  "skills": [
+    "JavaScript assíncrono",
+    "APIs web"
+  ]
 }

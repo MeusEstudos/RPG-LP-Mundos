@@ -119,7 +119,7 @@ export async function downloadCertificate(data) {
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11.5);
-  const body = `concluiu a campanha "${data.campaignTitle}" no mapa ${data.mapName}, trilhando o caminho ao lado de ${data.characterName}, ${data.characterTitle} (${data.language}), com ${data.accuracy}% de precisão na resolução de desafios reais de programação.`;
+  const body = `concluiu a campanha "${data.campaignTitle}" no mapa ${data.mapName}, trilhando o caminho ao lado de ${data.characterName}, ${data.characterTitle} (${data.language}), com ${data.accuracy}% de precisão na resolução de desafios reais de programação${data.score != null ? ` e ${data.score} pontos conquistados` : ''}.`;
   const bodyLines = doc.splitTextToSize(body, 215);
   doc.text(bodyLines, W / 2, 102, { align: 'center' });
 
