@@ -1,0 +1,183 @@
+{
+  "id": "floresta-da-sintaxe",
+  "title": "O Despertar da Floresta da Sintaxe",
+  "mapId": "floresta",
+  "level": "Iniciante · Lógica",
+  "author": "Arte & Tecnologia",
+  "version": 1,
+  "description": "Os pinheiros facetados guardam as leis básicas da lógica. Bugs antigos despertaram e travam as trilhas: só quem entende laços, condições, índices e recursão chega ao Portal.",
+  "intro": [
+    "Bem-vinda, bem-vindo à Floresta da Sintaxe. Eu sou o Mestre, e narrarei a sua jornada.",
+    "Os cubos luminosos que flutuam entre os pinheiros são variáveis perdidas. Toque neles para recuperar fragmentos de conhecimento.",
+    "Quatro bugs guardam as trilhas. Aproxime-se dos totens vermelhos para enfrentá-los. Quando todos caírem, o Portal se abrirá."
+  ],
+  "outro": "A floresta respira de novo. As trilhas estão livres e o seu código também. O Portal reconhece a sua trajetória.",
+  "lore": [
+    { "title": "Variável", "text": "Uma variável é um nome que aponta para um valor na memória. Em Python, `idade = 30` cria o nome `idade` ligado ao objeto 30." },
+    { "title": "Condicional", "text": "`if`, `elif` e `else` desviam o fluxo do programa conforme uma expressão booleana (True ou False)." },
+    { "title": "Indentação", "text": "Em Python, a indentação não é estética: ela define os blocos. Misturar tabs e espaços gera IndentationError." },
+    { "title": "Lista", "text": "Listas são sequências mutáveis e indexadas a partir de 0. O último item é `lista[-1]`." },
+    { "title": "Função", "text": "Uma função empacota um comportamento reutilizável. `def soma(a, b): return a + b`." }
+  ],
+  "encounters": [
+    {
+      "id": "golem-loop",
+      "enemy": { "name": "Golem do Loop Infinito", "hp": 100, "attack": 20, "color": "#e0525b", "shape": "golem" },
+      "intro": "O chão treme. Um golem feito de engrenagens que giram sem parar bloqueia a trilha. Ele repete o mesmo passo para sempre...",
+      "challenges": [
+        {
+          "tag": "logic",
+          "prompt": "Este laço nunca termina e congela o programa. Qual é a correção?",
+          "language": "python",
+          "code": "i = 0\nwhile i < 5:\n    print(i)",
+          "options": [
+            "Adicionar `i += 1` dentro do laço",
+            "Trocar `while` por `if`",
+            "Mudar a condição para `i <= 5`",
+            "Adicionar `break` antes do `print`"
+          ],
+          "answer": 0,
+          "hint": "O que precisa mudar a cada volta para a condição um dia ser falsa?",
+          "explanation": "Sem atualizar `i`, a condição `i < 5` é sempre verdadeira. Incrementar a variável de controle garante a condição de parada."
+        },
+        {
+          "tag": "logic",
+          "prompt": "Quantas vezes 'oi' será impresso?",
+          "language": "python",
+          "code": "for n in range(2, 10, 3):\n    print('oi')",
+          "options": ["3 vezes", "8 vezes", "2 vezes", "4 vezes"],
+          "answer": 0,
+          "hint": "range(início, fim, passo): o fim não é incluído.",
+          "explanation": "range(2, 10, 3) gera 2, 5 e 8. O valor final (10) é exclusivo, então são 3 iterações."
+        }
+      ],
+      "lesson": {
+        "event": "Você derrotou o Golem do Loop Infinito na Floresta da Sintaxe.",
+        "practice": "Você aprendeu a definir condições de parada (incremento do índice ou `break`) em laços `while` para evitar que a thread principal trave, e a ler `range(início, fim, passo)`."
+      },
+      "skills": ["Laços while e for", "Condições de parada", "range() e limites exclusivos"]
+    },
+    {
+      "id": "espectro-off-by-one",
+      "enemy": { "name": "Espectro do Off-by-One", "hp": 100, "attack": 20, "color": "#9b6bff", "shape": "ghost" },
+      "intro": "Um espectro aparece sempre um passo antes ou depois de onde você olha. Ele se alimenta de índices errados.",
+      "challenges": [
+        {
+          "tag": "logic",
+          "prompt": "Qual linha causa `IndexError`?",
+          "language": "python",
+          "code": "itens = ['espada', 'escudo', 'poção']\nprint(itens[0])   # A\nprint(itens[-1])  # B\nprint(itens[3])   # C\nprint(itens[1:5]) # D",
+          "options": ["Linha C", "Linha B", "Linha D", "Linha A"],
+          "answer": 0,
+          "hint": "Uma lista de 3 itens tem índices 0, 1 e 2. Fatias são tolerantes.",
+          "explanation": "itens[3] não existe (o último índice é 2). Índices negativos contam do fim e fatias fora do limite apenas param no último item, sem erro."
+        },
+        {
+          "tag": "readability",
+          "prompt": "Qual é o jeito mais pythônico de percorrer itens com seus índices?",
+          "language": "python",
+          "code": "nomes = ['Pyra', 'Kaito', 'Ferrum']",
+          "options": [
+            "for i, nome in enumerate(nomes): ...",
+            "for i in range(len(nomes) + 1): nome = nomes[i]",
+            "i = 0; while nomes[i]: i += 1",
+            "for nome in nomes: i = nomes.index(nome)"
+          ],
+          "answer": 0,
+          "hint": "Existe uma função embutida que devolve pares (índice, valor).",
+          "explanation": "`enumerate` entrega índice e valor sem risco de off-by-one. `range(len(x) + 1)` estoura o limite, e `index()` é lento e falha com itens repetidos."
+        }
+      ],
+      "lesson": {
+        "event": "Você dissipou o Espectro do Off-by-One.",
+        "practice": "Você aprendeu que sequências começam no índice 0, que o último índice é `len - 1`, e que `enumerate()` evita erros de limite ao percorrer listas."
+      },
+      "skills": ["Indexação a partir de zero", "Fatiamento de listas", "enumerate()"]
+    },
+    {
+      "id": "hidra-recursao",
+      "enemy": { "name": "Hidra da Recursão", "hp": 100, "attack": 22, "color": "#3fbf7f", "shape": "hydra" },
+      "intro": "Cada vez que você corta uma cabeça, a Hidra chama a si mesma e nasce outra. Ela não conhece o fim...",
+      "challenges": [
+        {
+          "tag": "logic",
+          "prompt": "Esta função causa `RecursionError`. O que falta?",
+          "language": "python",
+          "code": "def fatorial(n):\n    return n * fatorial(n - 1)",
+          "options": [
+            "Um caso base: `if n <= 1: return 1`",
+            "Trocar `n - 1` por `n + 1`",
+            "Aumentar o limite com sys.setrecursionlimit",
+            "Usar `global n`"
+          ],
+          "answer": 0,
+          "hint": "Toda recursão precisa de um ponto em que ela para de chamar a si mesma.",
+          "explanation": "Sem caso base, as chamadas se empilham até estourar a pilha. Aumentar o limite só adia o estouro."
+        },
+        {
+          "tag": "performance",
+          "prompt": "Por que `fib(40)` recursivo ingênuo é tão lento, e como resolver?",
+          "language": "python",
+          "code": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)",
+          "options": [
+            "Recalcula os mesmos valores exponencialmente; use memoização (@functools.cache)",
+            "Python não suporta recursão; reescreva em C",
+            "Falta `return` no caso base",
+            "O operador + é lento com inteiros grandes"
+          ],
+          "answer": 0,
+          "hint": "Quantas vezes fib(2) é calculado?",
+          "explanation": "A árvore de chamadas cresce em O(2^n). Guardar resultados já calculados (memoização) reduz para O(n)."
+        }
+      ],
+      "lesson": {
+        "event": "Você selou a Hidra da Recursão.",
+        "practice": "Você aprendeu que toda função recursiva precisa de um caso base, e que memoização evita recálculos que tornam algoritmos exponenciais."
+      },
+      "skills": ["Recursão e caso base", "Pilha de chamadas", "Memoização"]
+    },
+    {
+      "id": "fada-tipagem",
+      "enemy": { "name": "Fada da Tipagem Dinâmica", "hp": 100, "attack": 22, "color": "#ff8fd1", "shape": "fairy" },
+      "intro": "Uma fada risonha troca os tipos das coisas quando ninguém está olhando. Textos viram números, números viram textos...",
+      "challenges": [
+        {
+          "tag": "types",
+          "prompt": "O que acontece ao executar este código Python?",
+          "language": "python",
+          "code": "moedas = input('Quantas moedas? ')  # usuário digita 5\nprint(moedas + 10)",
+          "options": [
+            "TypeError: input() devolve str; converta com int(moedas)",
+            "Imprime 15",
+            "Imprime '510'",
+            "SyntaxError na linha 2"
+          ],
+          "answer": 0,
+          "hint": "Qual é o tipo do valor devolvido por input()?",
+          "explanation": "input() sempre devolve str. Python é fortemente tipado e não soma str com int: é preciso converter com int()."
+        },
+        {
+          "tag": "types",
+          "prompt": "Qual anotação de tipos (type hint) descreve corretamente esta função?",
+          "language": "python",
+          "code": "def media(notas):\n    return sum(notas) / len(notas)",
+          "options": [
+            "def media(notas: list[float]) -> float:",
+            "def media(notas: float) -> list:",
+            "def media(notas: str) -> int:",
+            "def media(notas -> list) : float"
+          ],
+          "answer": 0,
+          "hint": "Recebe uma coleção de números e devolve uma divisão.",
+          "explanation": "Type hints não mudam a execução, mas ferramentas como mypy detectam erros de tipo antes de rodar. A divisão `/` devolve float."
+        }
+      ],
+      "lesson": {
+        "event": "Você acalmou a Fada da Tipagem Dinâmica.",
+        "practice": "Você aprendeu que `input()` sempre devolve texto, que Python não converte tipos sozinho em somas, e que type hints + mypy encontram esses erros antes da execução."
+      },
+      "skills": ["Tipos str, int e float", "Conversão de tipos", "Type hints"]
+    }
+  ],
+  "skills": ["Lógica de programação", "Python básico"]
+}

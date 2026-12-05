@@ -1,0 +1,230 @@
+{
+  "id": "arquipelago-assincrono",
+  "title": "As Marés do Arquipélago Assíncrono",
+  "mapId": "arquipelago",
+  "level": "Intermediário · Web & APIs",
+  "author": "Arte & Tecnologia",
+  "version": 1,
+  "description": "Ilhas flutuantes ligadas por pontes de energia. Aqui nada acontece na ordem em que parece: requisições, promessas e eventos chegam quando querem.",
+  "intro": [
+    "Você chegou ao Arquipélago Assíncrono. As pontes de energia só aguentam quem pisa com precisão.",
+    "Neste céu, o tempo é um laço de eventos: tarefas esperam na fila, micro-tarefas furam a fila, e respostas chegam fora de ordem.",
+    "Cinco criaturas guardam as ilhas. Se cair no vazio, eu trago você de volta para a última ilha segura."
+  ],
+  "outro": "As marés se acalmam. Cada promessa foi cumprida ou tratada. O Arquipélago agora responde em tempo real.",
+  "lore": [
+    { "title": "Event Loop", "text": "JavaScript roda em uma thread principal. O event loop pega tarefas da fila quando a pilha de chamadas está vazia." },
+    { "title": "Promise", "text": "Uma Promise representa um valor futuro: pending, fulfilled ou rejected. `.then` e `await` reagem ao resultado." },
+    { "title": "JSON", "text": "JSON é texto. `JSON.parse` transforma texto em objeto e `JSON.stringify` faz o caminho inverso." },
+    { "title": "HTTP", "text": "Códigos 2xx indicam sucesso, 4xx erro do cliente (ex.: 404) e 5xx erro do servidor." },
+    { "title": "DOM", "text": "O DOM é a árvore de objetos que representa a página. `document.querySelector` busca elementos nela." }
+  ],
+  "encounters": [
+    {
+      "id": "kraken-event-loop",
+      "enemy": { "name": "Kraken do Event Loop", "hp": 100, "attack": 22, "color": "#3fb8ff", "shape": "kraken" },
+      "intro": "Tentáculos saem da névoa, cada um carregando uma tarefa. O Kraken embaralha a ordem de tudo.",
+      "challenges": [
+        {
+          "tag": "async",
+          "prompt": "Em que ordem as letras aparecem no console?",
+          "language": "javascript",
+          "code": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');",
+          "options": ["A D C B", "A B C D", "A C D B", "A D B C"],
+          "answer": 0,
+          "hint": "Código síncrono primeiro, depois micro-tarefas (Promises), depois tarefas (setTimeout).",
+          "explanation": "A e D são síncronos. O `.then` entra na fila de micro-tarefas, que esvazia antes da fila de tarefas onde está o setTimeout."
+        },
+        {
+          "tag": "async",
+          "prompt": "Por que este laço trava a interface do navegador?",
+          "language": "javascript",
+          "code": "botao.onclick = () => {\n  const fim = Date.now() + 5000;\n  while (Date.now() < fim) {}\n  alert('pronto');\n};",
+          "options": [
+            "O while bloqueia a thread principal; o event loop não consegue renderizar nem tratar eventos",
+            "onclick não aceita arrow functions",
+            "Date.now() é assíncrono",
+            "O alert é chamado antes do laço"
+          ],
+          "answer": 0,
+          "hint": "Quantas threads executam o seu JavaScript na página?",
+          "explanation": "Trabalho síncrono longo monopoliza a única thread. Use Web Workers ou divida o trabalho em partes assíncronas."
+        }
+      ],
+      "lesson": {
+        "event": "Você domou o Kraken do Event Loop.",
+        "practice": "Você aprendeu a ordem de execução do JavaScript (pilha, micro-tarefas, tarefas) e por que código síncrono pesado congela a interface."
+      },
+      "skills": ["Event loop", "Micro-tarefas vs. tarefas", "Thread principal"]
+    },
+    {
+      "id": "sereia-coercao",
+      "enemy": { "name": "Sereia da Coerção", "hp": 100, "attack": 22, "color": "#ff8fd1", "shape": "fairy" },
+      "intro": "Uma canção confusa ecoa: \"Um array mais um objeto é igual a...?\" Quem tenta adivinhar perde o rumo.",
+      "challenges": [
+        {
+          "tag": "types",
+          "prompt": "Quais são os resultados, em ordem?",
+          "language": "javascript",
+          "code": "'5' - 2\n'5' + 2\n0 == ''\n0 === ''",
+          "options": [
+            "3, '52', true, false",
+            "3, 7, false, false",
+            "'3', '52', true, true",
+            "NaN, '52', false, false"
+          ],
+          "answer": 0,
+          "hint": "O operador + prefere texto; o - só funciona com números. E == converte tipos, === não.",
+          "explanation": "`-` converte '5' em número. `+` com string concatena. `==` aplica coerção ('' vira 0), enquanto `===` compara tipo e valor."
+        },
+        {
+          "tag": "types",
+          "prompt": "Como o TypeScript ajudaria neste caso?",
+          "language": "typescript",
+          "code": "function dobro(x) {\n  return x * 2;\n}\ndobro('dez'); // NaN em produção",
+          "options": [
+            "Com `x: number`, a chamada dobro('dez') vira erro de compilação",
+            "TypeScript converte 'dez' para 10 automaticamente",
+            "TypeScript lança exceção em tempo de execução",
+            "Não ajudaria: TypeScript não verifica parâmetros"
+          ],
+          "answer": 0,
+          "hint": "TypeScript verifica tipos antes de o código rodar.",
+          "explanation": "O compilador do TypeScript rejeita o argumento string para um parâmetro number, encontrando o bug antes da execução."
+        }
+      ],
+      "lesson": {
+        "event": "Você resistiu ao canto da Sereia da Coerção.",
+        "practice": "Você aprendeu como o JavaScript converte tipos implicitamente, por que preferir `===` a `==`, e como o TypeScript bloqueia esses erros na compilação."
+      },
+      "skills": ["Coerção de tipos", "== vs ===", "TypeScript"]
+    },
+    {
+      "id": "guardiao-404",
+      "enemy": { "name": "Guardião do 404", "hp": 100, "attack": 24, "color": "#ffd36b", "shape": "golem" },
+      "intro": "Um portão de pedra com um número gravado: 404. Ele finge que respondeu, mas não entregou nada.",
+      "challenges": [
+        {
+          "tag": "web",
+          "prompt": "A API respondeu 404, mas o `catch` nunca foi executado. Por quê?",
+          "language": "javascript",
+          "code": "try {\n  const res = await fetch('/api/herois/99');\n  const heroi = await res.json();\n} catch (e) {\n  mostrarErro(e);\n}",
+          "options": [
+            "fetch só rejeita em falha de rede; é preciso checar `res.ok` ou `res.status`",
+            "await não funciona dentro de try",
+            "Respostas 404 sempre têm JSON válido",
+            "O catch só captura SyntaxError"
+          ],
+          "answer": 0,
+          "hint": "Para o fetch, um 404 ainda é uma resposta HTTP bem-sucedida em termos de rede.",
+          "explanation": "A Promise de fetch resolve para qualquer resposta HTTP. Verifique `if (!res.ok) throw new Error(res.status)`."
+        },
+        {
+          "tag": "web",
+          "prompt": "O navegador bloqueou uma chamada de `site-a.com` para `api.site-b.com`. Quem deve corrigir?",
+          "language": "text",
+          "code": "Access to fetch at 'https://api.site-b.com' from origin\n'https://site-a.com' has been blocked by CORS policy",
+          "options": [
+            "O servidor da API, enviando o cabeçalho Access-Control-Allow-Origin adequado",
+            "O usuário, desativando a segurança do navegador",
+            "O front-end, trocando fetch por XMLHttpRequest",
+            "Ninguém: CORS é um bug do navegador"
+          ],
+          "answer": 0,
+          "hint": "CORS é uma permissão que o servidor concede.",
+          "explanation": "CORS é uma política do navegador: o servidor de destino precisa declarar quais origens podem ler suas respostas."
+        }
+      ],
+      "lesson": {
+        "event": "Você atravessou o portão do Guardião do 404.",
+        "practice": "Você aprendeu que `fetch` não rejeita em erros HTTP (é preciso checar `res.ok`) e que CORS é configurado no servidor da API."
+      },
+      "skills": ["fetch e tratamento de erros", "Códigos HTTP", "CORS"]
+    },
+    {
+      "id": "dragao-await",
+      "enemy": { "name": "Dragão do Await Sequencial", "hp": 100, "attack": 24, "color": "#e0525b", "shape": "hydra" },
+      "intro": "Um dragão lento que só bate uma asa depois que a outra termina. Ele adora fazer tudo em fila.",
+      "challenges": [
+        {
+          "tag": "async",
+          "prompt": "Cada chamada leva 1 s e elas são independentes. Como reduzir de ~3 s para ~1 s?",
+          "language": "javascript",
+          "code": "const a = await buscarMapa();\nconst b = await buscarItens();\nconst c = await buscarMissoes();",
+          "options": [
+            "const [a, b, c] = await Promise.all([buscarMapa(), buscarItens(), buscarMissoes()]);",
+            "Remover todos os await",
+            "Usar setTimeout em cada chamada",
+            "Colocar as três dentro de um for"
+          ],
+          "answer": 0,
+          "hint": "Dispare todas antes de esperar.",
+          "explanation": "Promise.all inicia as três requisições em paralelo e espera todas. Sem await, você teria Promises, não os valores."
+        },
+        {
+          "tag": "async",
+          "prompt": "O que acontece com Promise.all se uma das promessas rejeitar?",
+          "language": "javascript",
+          "code": "await Promise.all([ok1(), falha(), ok2()]);",
+          "options": [
+            "Rejeita imediatamente com o erro da primeira que falhou",
+            "Ignora a falha e devolve só os sucessos",
+            "Espera todas e devolve um array de status",
+            "Tenta de novo automaticamente"
+          ],
+          "answer": 0,
+          "hint": "Para obter todos os status, existe Promise.allSettled.",
+          "explanation": "Promise.all é 'tudo ou nada'. Promise.allSettled devolve o status de cada promessa, com sucesso ou falha."
+        }
+      ],
+      "lesson": {
+        "event": "Você superou o Dragão do Await Sequencial.",
+        "practice": "Você aprendeu a paralelizar requisições independentes com `Promise.all` e a escolher `Promise.allSettled` quando falhas parciais são aceitáveis."
+      },
+      "skills": ["async/await", "Promise.all e allSettled", "Requisições em paralelo"]
+    },
+    {
+      "id": "sombra-dom",
+      "enemy": { "name": "Sombra do DOM Nulo", "hp": 100, "attack": 24, "color": "#9b6bff", "shape": "ghost" },
+      "intro": "Uma sombra sem forma: você tenta tocá-la e só encontra `null`.",
+      "challenges": [
+        {
+          "tag": "dom",
+          "prompt": "Por que `btn` é null?",
+          "language": "html",
+          "code": "<head>\n  <script>\n    const btn = document.querySelector('#jogar');\n    btn.addEventListener('click', iniciar);\n  </script>\n</head>\n<body><button id=\"jogar\">Jogar</button></body>",
+          "options": [
+            "O script roda antes de o botão existir; use `defer` ou DOMContentLoaded",
+            "querySelector não aceita ids",
+            "addEventListener só funciona em links",
+            "O id deveria ser '.jogar'"
+          ],
+          "answer": 0,
+          "hint": "O navegador lê o HTML de cima para baixo.",
+          "explanation": "Scripts síncronos no head executam antes de o body ser analisado. `<script defer>` espera o HTML estar pronto."
+        },
+        {
+          "tag": "dom",
+          "prompt": "Qual opção insere texto digitado pelo usuário com segurança (sem XSS)?",
+          "language": "javascript",
+          "code": "const nome = campo.value; // pode conter <img onerror=...>",
+          "options": [
+            "titulo.textContent = nome;",
+            "titulo.innerHTML = nome;",
+            "document.write(nome);",
+            "titulo.outerHTML = nome;"
+          ],
+          "answer": 0,
+          "hint": "Uma dessas propriedades trata tudo como texto puro.",
+          "explanation": "`textContent` não interpreta HTML, então tags maliciosas viram texto inofensivo. innerHTML com dados do usuário abre brecha para XSS."
+        }
+      ],
+      "lesson": {
+        "event": "Você iluminou a Sombra do DOM Nulo.",
+        "practice": "Você aprendeu que scripts precisam esperar o DOM (`defer`/DOMContentLoaded) e que `textContent` protege contra XSS ao exibir dados do usuário."
+      },
+      "skills": ["Manipulação do DOM", "Carregamento de scripts", "Prevenção de XSS"]
+    }
+  ],
+  "skills": ["JavaScript assíncrono", "APIs web"]
+}

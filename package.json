@@ -1,0 +1,25 @@
+{
+  "name": "rpg-linguagem-de-programas",
+  "private": true,
+  "version": "1.0.0",
+  "description": "RPG 3D educacional (PWA offline-first) em que linguagens de programação são personagens.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "gsap": "^3.15.1",
+    "jspdf": "^4.2.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  }
+}

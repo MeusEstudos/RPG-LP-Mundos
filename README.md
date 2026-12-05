@@ -1,2 +1,137 @@
-# RPG-Linguagem-de-Programas
+# RPG Linguagem de Programas
+
 Um universo em que as linguagens de programação são personagens. Cada uma tem personalidade, habilidades, forças e fraquezas inspiradas nas suas características técnicas e nos seus usos reais. As batalhas são problemas de verdade do mundo da programação, e só avança quem aprende, entende o código e resolve o desafio.
+
+**Jogar:** https://meusestudos.github.io/RPG-Linguagem-de-Programas/
+
+PWA de RPG 3D low-poly, **offline-first**, feito para arte-educação em programação. Um projeto **Arte & Tecnologia**.
+
+> **Portfólio Arte & Tecnologia:** o texto oficial da descrição deste projeto na seção [#projetos](https://arte-tecnologia.github.io/_/#projetos) ainda não foi integrado. Há um espaço reservado em `src/data/project.js` (`PORTFOLIO_DESCRIPTION`), exibido na tela "Sobre o projeto".
+
+## O que tem no jogo
+
+- **3 mapas low-poly** (Three.js + física cannon-es)
+  - **Floresta da Sintaxe** (iniciante, lógica): relevo montanhoso, pinheiros facetados, trilha de pedra, cubos de dados luminosos.
+  - **Arquipélago Assíncrono** (intermediário, web e APIs): ilhas flutuantes, pontes de energia (uma delas exige salto preciso), checkpoints ao cair no vazio.
+  - **Cidadela do Kernel & Memória** (avançado, baixo nível): relevo geométrico, monolitos de dados e zonas de gravidade alterada que levam às plataformas.
+- **3 personagens-linguagem** com fichas, ilustrações SVG em estilo mangá (classificação livre) e mecânicas que espelham a linguagem real:
+  - **Pyra, a Alquimista Versátil** (Python): crítico no primeiro acerto (prototipagem), `pip install` elimina alternativas, fraca em performance, sofre *Runtime TypeError* sem o escudo de Type Hints.
+  - **Kaito, o Tecelão Assíncrono** (JavaScript/TypeScript): dano x1,5 em assíncrono, web e DOM, `Promise.all` dá golpe duplo, fica confuso com coerção de tipos sem a Armadura TypeScript, mais lento no mapa (node_modules).
+  - **Valkyrie Ferrum, a Guardiã da Memória** (Rust): dano x1,6 e resistência em memória e concorrência (Borrow Checker), mas gasta o primeiro golpe compilando e é inflexível com erros.
+- **Mestre do Jogo (Game Master Engine)**: narra, administra turnos, adapta a dificuldade (dicas e inimigos mais fracos se você erra seguido; inimigos mais fortes em sequências de acertos) e registra o Diário de Bordo.
+- **14 batalhas com problemas reais**: laço infinito, off-by-one, recursão sem caso base, memoização, tipagem, event loop, coerção, `fetch` e CORS, `Promise.all`, DOM e XSS, vazamento de memória, ponteiro pendente, condição de corrida, cache e Big-O, deadlock.
+- **"O que aprendi até agora?"**: botão no HUD (atalho `J`) que pausa o jogo com GSAP e traduz cada evento vivido para a prática real.
+- **Grimório do Mestre**: importar roteiros `.json`, criar roteiros em formulário visual, exportar e remover. Tudo salvo no `localStorage`.
+- **Certificado Simbólico de Trajetória** em PDF (jsPDF), gerado offline, com nome, data, mapa, personagem e competências dominadas.
+- **PWA**: manifest, service worker (Workbox) com precache de todos os scripts e assets, instalável e 100% offline após o primeiro acesso.
+
+## Estrutura de pastas
+
+```
+├── index.html                  # HTML de entrada (meta OG, favicon)
+├── vite.config.js              # base path do GitHub Pages + PWA (manifest.json e sw.js)
+├── public/
+│   ├── favicon.svg             # emblema D20 low-poly + </>
+│   ├── thumbnail.svg           # capa Open Graph 1200x630 (vetorial)
+│   ├── og-image.png            # capa rasterizada para redes sociais
+│   ├── apple-touch-icon.png
+│   └── icons/                  # ícones PWA 192, 512 e maskable
+├── scripts/generate-icons.mjs  # regenera os PNGs a partir dos SVGs (Playwright)
+├── src/
+│   ├── main.js                 # telas, HUD, batalha, diário, conclusão
+│   ├── data/
+│   │   ├── characters.js       # fichas, forças, fraquezas e habilidades
+│   │   ├── maps.js             # metadados dos mapas
+│   │   ├── project.js          # resumo + ESPAÇO RESERVADO do portfólio
+│   │   └── campaigns/*.json    # Roteiros do Mestre oficiais
+│   ├── engine/
+│   │   ├── gameMaster.js       # narração, dificuldade adaptativa, diário, progresso
+│   │   ├── battle.js           # motor de batalha por turnos
+│   │   └── campaigns.js        # carregar, validar, importar e salvar roteiros
+│   ├── world/
+│   │   ├── World.js            # cena, física, câmera GSAP, gatilhos
+│   │   ├── maps.js             # construção dos 3 mapas
+│   │   ├── props.js            # pinheiros, cubos, inimigos, portal, avatares
+│   │   └── input.js            # teclado, mouse e toque
+│   ├── ui/
+│   │   ├── portraits.js        # ilustrações SVG estilo mangá
+│   │   ├── grimoire.js         # Grimório do Mestre
+│   │   ├── certificate.js      # certificado em PDF
+│   │   └── dom.js              # modais, toasts, destaque de código
+│   └── styles/main.css
+└── .github/workflows/deploy.yml # build + deploy automático no GitHub Pages
+```
+
+## Rodar localmente
+
+Requer Node.js 20 ou mais recente.
+
+```bash
+npm install
+npm run dev       # servidor de desenvolvimento em http://localhost:5173/RPG-Linguagem-de-Programas/
+npm run build     # gera a pasta dist/ (com manifest.json e sw.js)
+npm run preview   # serve o build para testar o modo offline/PWA
+```
+
+Para servir na raiz de um domínio próprio, use `BASE_PATH=/ npm run build`.
+
+## Publicar no GitHub Pages
+
+1. Envie o código para a branch `main` do repositório.
+2. No GitHub, abra **Settings → Pages** e, em **Build and deployment → Source**, escolha **GitHub Actions** (só na primeira vez).
+3. O workflow `.github/workflows/deploy.yml` roda a cada push na `main`: instala, faz o build com o base path do repositório e publica `dist/`.
+4. O jogo fica em `https://<usuario-ou-org>.github.io/RPG-Linguagem-de-Programas/`.
+
+## Criar novos roteiros (Grimório do Mestre)
+
+No jogo, abra **Grimório do Mestre** e use o formulário ou importe um `.json`. O botão **Baixar modelo** gera um exemplo completo. Formato resumido:
+
+```json
+{
+  "title": "Meu Roteiro",
+  "mapId": "floresta",
+  "intro": ["Fala de abertura do Mestre"],
+  "outro": "Fala de encerramento",
+  "lore": [{ "title": "Conceito", "text": "Revelado ao tocar em um cubo de dados" }],
+  "encounters": [
+    {
+      "enemy": { "name": "Bug de Exemplo", "hp": 100, "attack": 20, "color": "#e0525b", "shape": "golem" },
+      "intro": "Um bug aparece!",
+      "challenges": [
+        {
+          "tag": "logic",
+          "prompt": "Qual é o resultado de 2 + 2 * 3?",
+          "language": "python",
+          "code": "print(2 + 2 * 3)",
+          "options": ["8", "12", "10", "7"],
+          "answer": 0,
+          "hint": "Multiplicação antes da soma.",
+          "explanation": "A precedência faz 2 * 3 primeiro."
+        }
+      ],
+      "lesson": { "event": "Você derrotou o Bug de Exemplo.", "practice": "Você aprendeu precedência de operadores." },
+      "skills": ["Precedência de operadores"]
+    }
+  ]
+}
+```
+
+- `mapId`: `floresta`, `arquipelago` ou `cidadela`.
+- `shape`: `golem`, `ghost`, `hydra`, `fairy` ou `kraken`.
+- `tag` ativa forças e fraquezas: `logic`, `readability`, `types`, `performance`, `data`, `async`, `web`, `dom`, `memory`, `concurrency`.
+- `answer` é o índice (a partir de 0) da alternativa correta. As alternativas são embaralhadas no jogo.
+
+## Controles
+
+- `W A S D` ou setas: andar · `Espaço`: pular
+- Arrastar o mouse ou `Q`/`E`: girar a câmera · roda do mouse: zoom
+- `J`: O que aprendi · `Esc`: pausa
+- Celular: joystick à esquerda, arrastar à direita para girar, botão de pulo
+
+## Tecnologias
+
+[Vite](https://vite.dev) · [Three.js](https://threejs.org) · [cannon-es](https://github.com/pmndrs/cannon-es) · [GSAP](https://gsap.com) · [vite-plugin-pwa / Workbox](https://vite-pwa-org.netlify.app) · [jsPDF](https://github.com/parallax/jsPDF)
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).

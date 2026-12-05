@@ -1,0 +1,230 @@
+{
+  "id": "cidadela-do-kernel",
+  "title": "O Cerco à Cidadela do Kernel & Memória",
+  "mapId": "cidadela",
+  "level": "Avançado · Baixo nível & Arquitetura",
+  "author": "Arte & Tecnologia",
+  "version": 1,
+  "description": "Monolitos de dados, zonas de gravidade alterada e corredores onde cada byte tem dono. Aqui se decide quem aloca, quem libera e quem espera.",
+  "intro": [
+    "Você entrou na Cidadela do Kernel & Memória. Aqui o ar é feito de endereços e cada passo custa ciclos de CPU.",
+    "Os anéis azuis no chão são zonas de gravidade alterada: elas lançam você para cima, como um salto de contexto.",
+    "Cinco ameaças corrompem a Cidadela. Derrote todas para restaurar a integridade do sistema."
+  ],
+  "outro": "Nenhum byte órfão, nenhuma corrida de dados. A Cidadela volta a operar em silêncio e com segurança.",
+  "lore": [
+    { "title": "Stack e Heap", "text": "A stack guarda dados de tamanho conhecido com vida curta (escopo da função). O heap guarda dados dinâmicos, que alguém precisa liberar." },
+    { "title": "Ownership", "text": "Em Rust, cada valor tem um único dono. Quando o dono sai de escopo, o valor é liberado automaticamente (drop)." },
+    { "title": "Ponteiro", "text": "Um ponteiro guarda um endereço de memória. Ponteiro nulo ou pendente é fonte clássica de falhas de segurança." },
+    { "title": "Cache", "text": "A CPU lê memória em linhas de cache (geralmente 64 bytes). Acessos sequenciais aproveitam a linha inteira." },
+    { "title": "Mutex", "text": "Um mutex garante exclusão mútua: só uma thread por vez acessa a seção crítica." }
+  ],
+  "encounters": [
+    {
+      "id": "leviata-vazamento",
+      "enemy": { "name": "Leviatã do Vazamento de Memória", "hp": 110, "attack": 24, "color": "#3fb8ff", "shape": "kraken" },
+      "intro": "Ele cresce a cada segundo. Engole blocos de memória que ninguém devolve.",
+      "challenges": [
+        {
+          "tag": "memory",
+          "prompt": "Este servidor em C perde memória a cada requisição. Onde está o problema?",
+          "language": "c",
+          "code": "void tratar(Requisicao *r) {\n    char *buf = malloc(4096);\n    if (!ler(r, buf)) return;\n    responder(r, buf);\n    free(buf);\n}",
+          "options": [
+            "O `return` antecipado sai sem chamar `free(buf)`",
+            "malloc deveria ser chamado depois de responder",
+            "4096 bytes é pouco espaço",
+            "free deveria vir antes de responder"
+          ],
+          "answer": 0,
+          "hint": "Siga todos os caminhos de saída da função.",
+          "explanation": "No caminho de erro, o bloco alocado nunca é liberado. Liberar antes de responder causaria use-after-free."
+        },
+        {
+          "tag": "memory",
+          "prompt": "Como Rust evita esse vazamento sem coletor de lixo?",
+          "language": "rust",
+          "code": "fn tratar(r: &mut Requisicao) -> Option<()> {\n    let buf = vec![0u8; 4096];\n    ler(r, &buf)?;\n    responder(r, &buf);\n    Some(())\n}",
+          "options": [
+            "`buf` tem um dono; ao sair de escopo (por qualquer caminho, inclusive `?`), ele é liberado via Drop",
+            "Rust nunca libera memória até o programa terminar",
+            "O operador `?` chama free manualmente",
+            "vec! aloca na stack, então não precisa liberar"
+          ],
+          "answer": 0,
+          "hint": "Pense em ownership e no fim do escopo.",
+          "explanation": "RAII + ownership: quando o dono sai de escopo, Drop libera o heap automaticamente, em qualquer caminho de retorno."
+        }
+      ],
+      "lesson": {
+        "event": "Você conteve o Leviatã do Vazamento de Memória.",
+        "practice": "Você aprendeu a seguir todos os caminhos de saída de uma função para garantir a liberação de memória, e como ownership + Drop (RAII) fazem isso automaticamente em Rust."
+      },
+      "skills": ["Alocação dinâmica (malloc/free)", "Vazamentos de memória", "Ownership e RAII"]
+    },
+    {
+      "id": "sombra-ponteiro",
+      "enemy": { "name": "Sombra do Ponteiro Pendente", "hp": 110, "attack": 24, "color": "#9b6bff", "shape": "ghost" },
+      "intro": "Ela aponta para um lugar que já não existe. Quem a segue cai no vazio.",
+      "challenges": [
+        {
+          "tag": "memory",
+          "prompt": "Qual é o erro grave deste código C?",
+          "language": "c",
+          "code": "int *criar_vida(void) {\n    int vida = 100;\n    return &vida;\n}",
+          "options": [
+            "Retorna o endereço de uma variável local que deixa de existir ao fim da função (ponteiro pendente)",
+            "int não pode guardar o valor 100",
+            "Faltou `void` no retorno",
+            "O & deveria ser *"
+          ],
+          "answer": 0,
+          "hint": "Onde `vida` mora, e por quanto tempo?",
+          "explanation": "`vida` vive na stack da função. Após o retorno, aquele endereço pode ser sobrescrito: usar o ponteiro é comportamento indefinido."
+        },
+        {
+          "tag": "memory",
+          "prompt": "O que o compilador do Rust diz sobre este código?",
+          "language": "rust",
+          "code": "fn criar_vida() -> &i32 {\n    let vida = 100;\n    &vida\n}",
+          "options": [
+            "Erro: falta um especificador de lifetime / referência para valor local que será descartado",
+            "Compila e funciona normalmente",
+            "Compila, mas trava em tempo de execução",
+            "Aviso apenas, sem erro"
+          ],
+          "answer": 0,
+          "hint": "Rust exige que nenhuma referência viva mais do que o dado ao qual aponta.",
+          "explanation": "O borrow checker rejeita em compilação: a referência não pode sobreviver a `vida`. A solução idiomática é retornar o valor (`-> i32`)."
+        }
+      ],
+      "lesson": {
+        "event": "Você baniu a Sombra do Ponteiro Pendente.",
+        "practice": "Você aprendeu por que nunca devolver endereços de variáveis locais em C, e como o borrow checker e as lifetimes do Rust bloqueiam esse erro na compilação."
+      },
+      "skills": ["Stack vs. heap", "Ponteiros pendentes", "Lifetimes e borrow checker"]
+    },
+    {
+      "id": "quimera-corrida",
+      "enemy": { "name": "Quimera da Condição de Corrida", "hp": 110, "attack": 26, "color": "#e0525b", "shape": "hydra" },
+      "intro": "Duas cabeças disputam o mesmo contador. Às vezes ganha uma, às vezes outra, e o resultado nunca é o mesmo.",
+      "challenges": [
+        {
+          "tag": "concurrency",
+          "prompt": "Duas threads executam `contador += 1` um milhão de vezes cada. Por que o total é menor que 2.000.000?",
+          "language": "c",
+          "code": "// thread A e thread B\nfor (int i = 0; i < 1000000; i++)\n    contador += 1;",
+          "options": [
+            "`+=` é ler-somar-escrever (não atômico); as threads sobrescrevem as escritas uma da outra",
+            "O laço for é limitado a 1 milhão",
+            "int estoura em 1 milhão",
+            "Threads não podem ler variáveis globais"
+          ],
+          "answer": 0,
+          "hint": "Quantas operações de máquina existem em `contador += 1`?",
+          "explanation": "Sem sincronização, as duas threads leem o mesmo valor e ambas escrevem valor+1, perdendo incrementos. Use mutex ou operações atômicas."
+        },
+        {
+          "tag": "concurrency",
+          "prompt": "Em Rust, qual tipo permite compartilhar um contador mutável entre threads com segurança?",
+          "language": "rust",
+          "code": "let contador = /* ? */;\nfor _ in 0..2 {\n    let c = Arc::clone(&contador);\n    thread::spawn(move || { *c.lock().unwrap() += 1; });\n}",
+          "options": [
+            "Arc::new(Mutex::new(0))",
+            "Rc::new(RefCell::new(0))",
+            "Box::new(0)",
+            "&mut 0"
+          ],
+          "answer": 0,
+          "hint": "Contagem de referências atômica + exclusão mútua.",
+          "explanation": "Arc é seguro entre threads (Send + Sync) e Mutex serializa o acesso. Rc/RefCell não são thread-safe, e o compilador recusa."
+        }
+      ],
+      "lesson": {
+        "event": "Você domou a Quimera da Condição de Corrida.",
+        "practice": "Você aprendeu que operações como `+=` não são atômicas e que dados compartilhados entre threads precisam de mutex ou atômicos (em Rust, `Arc<Mutex<T>>`)."
+      },
+      "skills": ["Condições de corrida", "Mutex e atomicidade", "Arc<Mutex<T>> em Rust"]
+    },
+    {
+      "id": "tita-cache",
+      "enemy": { "name": "Titã do Cache Miss", "hp": 110, "attack": 26, "color": "#ffd36b", "shape": "golem" },
+      "intro": "Um gigante que salta pela memória de forma aleatória, desperdiçando cada linha de cache que toca.",
+      "challenges": [
+        {
+          "tag": "performance",
+          "prompt": "Em C (row-major), qual laço soma a matriz 4096x4096 mais rápido?",
+          "language": "c",
+          "code": "// A\nfor (i = 0; i < N; i++) for (j = 0; j < N; j++) s += m[i][j];\n// B\nfor (j = 0; j < N; j++) for (i = 0; i < N; i++) s += m[i][j];",
+          "options": [
+            "A: percorre a memória sequencialmente e aproveita as linhas de cache",
+            "B: acessar colunas é sempre mais rápido",
+            "São idênticos: o compilador sempre reordena",
+            "Depende só da frequência da CPU"
+          ],
+          "answer": 0,
+          "hint": "Em row-major, m[i][j] e m[i][j+1] são vizinhos na memória.",
+          "explanation": "O laço A lê endereços contíguos; o B salta N*sizeof(elemento) bytes a cada acesso, gerando cache misses e podendo ser várias vezes mais lento."
+        },
+        {
+          "tag": "performance",
+          "prompt": "Qual é a complexidade de buscar um item em cada estrutura?",
+          "language": "text",
+          "code": "1) lista desordenada\n2) array ordenado com busca binária\n3) tabela hash (caso médio)",
+          "options": ["O(n), O(log n), O(1)", "O(1), O(n), O(log n)", "O(n), O(n), O(n)", "O(log n), O(1), O(n)"],
+          "answer": 0,
+          "hint": "Busca binária corta o espaço pela metade a cada passo.",
+          "explanation": "Lista exige varredura linear; busca binária é logarítmica; hash acessa o balde diretamente em tempo médio constante."
+        }
+      ],
+      "lesson": {
+        "event": "Você derrubou o Titã do Cache Miss.",
+        "practice": "Você aprendeu que a ordem de acesso à memória importa (localidade de cache) e a comparar estruturas pela complexidade de busca (O(n), O(log n), O(1))."
+      },
+      "skills": ["Localidade de cache", "Complexidade de algoritmos (Big-O)", "Estruturas de dados"]
+    },
+    {
+      "id": "ouroboros-deadlock",
+      "enemy": { "name": "Ouroboros do Deadlock", "hp": 120, "attack": 28, "color": "#3fbf7f", "shape": "kraken" },
+      "intro": "A serpente que morde a própria cauda. Cada uma de suas metades espera a outra soltar... para sempre.",
+      "challenges": [
+        {
+          "tag": "concurrency",
+          "prompt": "As duas threads travam para sempre. Qual é a causa e a correção?",
+          "language": "text",
+          "code": "Thread 1: lock(A); lock(B); ...\nThread 2: lock(B); lock(A); ...",
+          "options": [
+            "Espera circular; todas as threads devem adquirir os locks na mesma ordem (A depois B)",
+            "Faltou um sleep entre os locks",
+            "Locks só funcionam com uma thread",
+            "Basta trocar mutex por variável global"
+          ],
+          "answer": 0,
+          "hint": "Cada thread segura um recurso e espera o da outra.",
+          "explanation": "Deadlock exige espera circular. Uma ordem global de aquisição de locks quebra o ciclo."
+        },
+        {
+          "tag": "concurrency",
+          "prompt": "Por que Rust não impede deadlocks em tempo de compilação, mas impede data races?",
+          "language": "text",
+          "code": "Data race: acesso concorrente sem sincronização com ao menos uma escrita.\nDeadlock: threads esperando umas às outras indefinidamente.",
+          "options": [
+            "Data races são impedidos pelas regras de ownership/Send/Sync; deadlocks são um problema de lógica que o compilador não consegue provar",
+            "Rust impede os dois",
+            "Rust não impede nenhum dos dois",
+            "Deadlocks só acontecem em C"
+          ],
+          "answer": 0,
+          "hint": "O sistema de tipos garante acesso exclusivo, não a ordem em que você pede os locks.",
+          "explanation": "O sistema de tipos garante que dados compartilhados mutáveis passem por sincronização. A ordem dos locks continua responsabilidade do design."
+        }
+      ],
+      "lesson": {
+        "event": "Você quebrou o ciclo do Ouroboros do Deadlock.",
+        "practice": "Você aprendeu que deadlocks nascem de espera circular e se evitam com ordem global de locks, e a diferença entre o que o compilador do Rust garante (sem data races) e o que depende do design."
+      },
+      "skills": ["Deadlocks", "Ordem de aquisição de locks", "Garantias de Send/Sync"]
+    }
+  ],
+  "skills": ["Gerenciamento de memória", "Concorrência", "Arquitetura de sistemas"]
+}
