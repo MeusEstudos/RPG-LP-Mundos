@@ -301,3 +301,10 @@ ul.history .score { font-weight: 800; color: var(--gold); white-space: nowrap; }
 .kids .opt { font-size: 1.05rem; padding: 0.8rem 0.9rem; }
 .kids .explain { font-size: 1.04rem; line-height: 1.6; }
 .kids .hint { font-size: 1rem; }
+
+/* Onde os dados ficam salvos */
+.storage-info { background: rgba(124, 247, 212, 0.07); border: 1px solid rgba(124, 247, 212, 0.3); border-radius: 12px; padding: 0.6rem 0.9rem; margin: 0.8rem 0; line-height: 1.5; }
+.storage-info p { margin: 0.3rem 0; }
+.storage-info ul { margin: 0.3rem 0; padding-left: 1.1rem; font-size: 0.9rem; }
+.storage-note { margin: 0.5rem 0; }
+.linklike { background: none; border: none; color: var(--mint); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }

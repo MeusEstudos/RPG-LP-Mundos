@@ -29,6 +29,28 @@ PWA de RPG 3D low-poly, **offline-first**, feito para arte-educação em program
 - **Retomar de onde parou**: o jogo salva a tela e a partida (posição, inimigos, cubos, pontos) e reabre no mesmo lugar. Sair pelo botão voltar, fechar a aba ou encerrar uma partida pede confirmação.
 - **PWA**: manifest, service worker (Workbox) com precache de todos os scripts e assets, instalável e 100% offline após o primeiro acesso.
 
+## Onde os dados ficam salvos
+
+Tudo o que é cadastrado no jogo fica salvo **somente no aparelho de quem joga**, dentro do navegador, no **armazenamento local (`localStorage`)**. O jogo não tem servidor nem banco de dados: **nenhum dado é enviado para a internet**.
+
+| O que é salvo | Chave no `localStorage` |
+| --- | --- |
+| Perfis dos jogadores (nome, faixa etária, cor) e o perfil atual | `rpg-ldp:profiles` |
+| Partida em andamento e última tela de cada perfil | `rpg-ldp:save:<id-do-perfil>` |
+| Histórico de partidas (base do ranking) | `rpg-ldp:history` |
+| Roteiros criados ou importados no Grimório do Mestre | `rpg-ldp:custom-campaigns` |
+| Última tela aberta (tela inicial ou perfil) | `rpg-ldp:last-screen` |
+
+Em linguagem simples (a mesma explicação aparece no app: tela inicial › "Onde meus dados ficam?", na criação de jogador, no ranking e em "Sobre o projeto"):
+
+- Os dados moram **neste aparelho e neste navegador**, como um caderno guardado dentro do celular ou do computador.
+- **Limpar os dados de navegação** (cache, cookies e dados de sites) ou desinstalar o app **apaga** perfis, partidas, histórico, ranking e roteiros do Grimório.
+- Em **outro aparelho ou outro navegador**, o jogo começa do zero: os dados não são sincronizados.
+- **Abas anônimas/privadas** apagam tudo ao serem fechadas.
+- Para guardar um roteiro do Grimório, use **⬇ JSON** para exportá-lo e importe-o de novo onde quiser.
+- O **certificado em PDF** é gerado no aparelho e salvo na pasta de downloads.
+- O **service worker** guarda no cache do navegador apenas os arquivos do jogo (código, imagens e ícones) para funcionar offline, sem dados pessoais.
+
 ## Estrutura de pastas
 
 ```

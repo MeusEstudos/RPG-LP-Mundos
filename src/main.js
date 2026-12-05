@@ -149,6 +149,22 @@ function confirmDialog({ title, text, yes = 'Sim', no = 'Cancelar', danger = fal
   });
 }
 
+
+// ───────────────────────── Onde os dados ficam salvos ─────────────────────────
+const STORAGE_SHORT = '🔒 Seus dados ficam salvos só neste aparelho, dentro deste navegador. Nada é enviado para a internet.';
+const STORAGE_INFO = `
+  <div class="storage-info">
+    <p><b>🔒 Onde os dados ficam salvos?</b></p>
+    <p>Tudo o que você cadastra (nomes dos jogadores, idade escolhida, partidas salvas, pontos, histórico, ranking e roteiros do Grimório) fica guardado <b>só neste aparelho</b>, dentro do navegador que você está usando. É como um caderno que mora dentro do celular ou do computador: <b>nada é enviado para a internet</b> e ninguém de fora consegue ver.</p>
+    <ul>
+      <li>O nome técnico desse caderno é <code>localStorage</code>, o armazenamento local do navegador.</li>
+      <li>Se você <b>limpar os dados de navegação</b> (cache, cookies e dados de sites) ou desinstalar o app, esses dados são apagados.</li>
+      <li>Em <b>outro aparelho ou outro navegador</b>, o jogo começa do zero: os perfis e o ranking não passam de um para o outro.</li>
+      <li>Abas anônimas ou privadas apagam tudo quando são fechadas.</li>
+      <li>O certificado em PDF é baixado para a pasta de downloads do aparelho.</li>
+    </ul>
+  </div>`;
+
 // ───────────────────────── Telas ─────────────────────────
 function screen(html, cls = '') {
   app.innerHTML = '';
@@ -188,6 +204,7 @@ function showTitle() {
         <button class="btn ghost" id="ranking">🏆 Ranking e histórico</button>
         <button class="btn ghost" id="grimoire">📖 Grimório do Mestre</button>
         <button class="btn ghost" id="about">✦ Sobre o projeto</button>
+        <button class="btn ghost" id="storage">🔒 Onde meus dados ficam?</button>
         <button class="btn ghost" id="install-btn" ${deferredInstall ? '' : 'hidden'}>⤓ Instalar app</button>
       </div>
     </section>
@@ -200,6 +217,7 @@ function showTitle() {
   $('#ranking', s).addEventListener('click', openRanking);
   $('#grimoire', s).addEventListener('click', () => openGrimoire());
   $('#about', s).addEventListener('click', openAbout);
+  $('#storage', s).addEventListener('click', openStorageInfo);
   $('#install-btn', s).addEventListener('click', async () => {
     if (!deferredInstall) return;
     deferredInstall.prompt();
@@ -221,6 +239,7 @@ function openNewProfile() {
          <label class="age-opt"><input type="radio" name="age" value="kids" checked><span>🧒 <b>Até 15 anos</b><br><small>Perguntas com explicações passo a passo, dicas automáticas e bugs mais fraquinhos.</small></span></label>
          <label class="age-opt"><input type="radio" name="age" value="teen"><span>🧑‍💻 <b>16 anos ou mais</b><br><small>Desafios técnicos com código real.</small></span></label>
        </fieldset>
+       <p class="small muted storage-note">${STORAGE_SHORT}</p>
        <button class="btn primary big" type="submit">Criar e jogar ▸</button>
      </form>`
   );
@@ -650,6 +669,7 @@ function openRanking({ onClose } = {}) {
   const m = openModal(
     `<header class="modal-head"><h2>🏆 Ranking e histórico</h2><button class="icon-btn" data-close aria-label="Fechar">✕</button></header>
      <p class="small muted">Os pontos vêm dos acertos (com bônus por sequência), cubos de dados, bugs derrotados e campanhas concluídas. A pontuação de cada jogador soma a melhor partida em cada roteiro.</p>
+     <p class="small muted storage-note">${STORAGE_SHORT} <button class="linklike" id="storage-more">Saiba mais</button></p>
      <div class="tabs">
        <button class="tab active" data-tab="rank">Ranking</button>
        <button class="tab" data-tab="best">Melhores partidas</button>
@@ -684,6 +704,7 @@ function openRanking({ onClose } = {}) {
       $$('[data-panel]', m.root).forEach((p) => (p.hidden = p.dataset.panel !== t.dataset.tab));
     })
   );
+  $('#storage-more', m.root)?.addEventListener('click', openStorageInfo);
   $$('[data-del]', m.root).forEach((b) =>
     b.addEventListener('click', async () => {
       const p = listProfiles().find((x) => x.id === b.dataset.del);
@@ -702,6 +723,10 @@ function openRanking({ onClose } = {}) {
   return m;
 }
 
+function openStorageInfo() {
+  openModal(`<header class="modal-head"><h2>Seus dados</h2><button class="icon-btn" data-close aria-label="Fechar">✕</button></header>${STORAGE_INFO}<div class="row end"><button class="btn primary" data-close>Entendi</button></div>`);
+}
+
 function openAbout() {
   openModal(
     `<header class="modal-head"><h2>✦ Sobre o projeto</h2><button class="icon-btn" data-close aria-label="Fechar">✕</button></header>
@@ -713,6 +738,7 @@ function openAbout() {
          : `<blockquote class="portfolio placeholder" data-slot="portfolio-description">[Espaço reservado: texto oficial da descrição deste projeto na seção <em>#projetos</em> do portfólio. Edite <code>src/data/project.js</code> para incluí-lo.]</blockquote>`
      }
      <p><a href="${PORTFOLIO_URL}" target="_blank" rel="noopener">Visitar o portfólio Arte &amp; Tecnologia ↗</a></p>
+     ${STORAGE_INFO}
      <h4>Como funciona</h4>
      <ul class="small">
        <li>Cada pessoa cria o seu perfil. Quem tem até 15 anos recebe perguntas próprias, com explicações passo a passo e dicas automáticas.</li>
