@@ -1,5 +1,7 @@
 [![Capa do RPG Linguagem de Programas: montanhas e pinheiros low-poly, um dado D20 com o símbolo de código e o título do jogo](public/og-image.png)](https://meusestudos.github.io/RPG-LP-Mundos/)
 
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE.md)
+
 Um universo em que as linguagens de programação são personagens. Cada uma tem personalidade, habilidades, forças e fraquezas inspiradas nas suas características técnicas e nos seus usos reais. As batalhas são problemas de verdade do mundo da programação, e só avança quem aprende, entende o código e resolve o desafio.
 
 **Jogar:** https://meusestudos.github.io/RPG-LP-Mundos/ · **Repositório:** [meusestudos/RPG-LP-Mundos](https://github.com/meusestudos/RPG-LP-Mundos)
@@ -61,11 +63,12 @@ Em linguagem simples (a mesma explicação aparece no app: tela inicial › "Ond
 ├── index.html                  # HTML de entrada (título, meta de compartilhamento Open Graph/Twitter, favicon)
 ├── vite.config.js              # base path do GitHub Pages + PWA (manifest.json e sw.js)
 ├── package.json                # dependências e scripts (dev, build, preview, icons)
-├── LICENSE                     # aviso de direitos autorais (todos os direitos reservados)
+├── LICENSE.md                  # licença CC BY-NC-SA 4.0 (cabeçalho + texto legal oficial)
 ├── public/                     # copiado como está para a raiz do site publicado
 │   ├── favicon.svg             # emblema D20 low-poly + </>
 │   ├── thumbnail.svg           # capa de compartilhamento 1200x630 (fonte vetorial editável)
 │   ├── og-image.png            # capa rasterizada usada nas redes sociais (gerada do SVG)
+│   ├── badges/                 # selo da licença usado no rodapé (local, funciona offline)
 │   ├── apple-touch-icon.png    # ícone da tela inicial no iPhone/iPad
 │   └── icons/                  # ícones PWA 192, 512 e maskable
 ├── scripts/generate-icons.mjs  # regenera os PNGs a partir dos SVGs (Playwright)
@@ -194,8 +197,21 @@ No console do navegador, `window.__RPG__` dá acesso ao Mestre (`gm`), ao estado
 
 [Vite](https://vite.dev) · [Three.js](https://threejs.org) · [cannon-es](https://github.com/pmndrs/cannon-es) · [GSAP](https://gsap.com) · [vite-plugin-pwa / Workbox](https://vite-pwa-org.netlify.app) · [jsPDF](https://github.com/parallax/jsPDF)
 
-## Licença e créditos
+## Licença
 
-Todos os direitos reservados. Este projeto **não** é de código aberto: copiar, modificar, distribuir ou criar obras derivadas exige autorização prévia e por escrito da autora. Veja [LICENSE](LICENSE).
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE.md)
 
-Todos os direitos reservados © [Marina Micas Jardim](https://www.linkedin.com/in/marinamicas/) 2026
+Copyright © 2026 [Marina Micas Jardim](https://www.linkedin.com/in/marinamicas/) | marinamicas
+
+Este projeto está licenciado sob a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).
+
+O que você pode e deve fazer:
+
+- ✅ **Compartilhar e adaptar:** você pode copiar, redistribuir e criar modificações a partir deste código.
+- 📌 **Dar os devidos créditos:** é obrigatório atribuir a autoria original a Marina Micas Jardim | marinamicas, indicar se foram feitas alterações e incluir um link para este repositório original: https://github.com/meusestudos/RPG-LP-Mundos.
+- 🚫 **Uso não comercial:** você não pode usar este material ou suas modificações para fins comerciais.
+- 🔄 **Compartilha igual (Share Alike):** se você modificar ou criar algo baseado neste código, deverá distribuir a sua contribuição sob esta mesma licença.
+
+Para mais detalhes, consulte o arquivo [LICENSE.md](LICENSE.md) ou acesse o [texto oficial da licença](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).
+
+No jogo, o rodapé de todas as telas mostra o selo da licença (link para o `LICENSE.md`) e o crédito "© 2026 Desenvolvido por Marina Micas Jardim.". Para alterá-lo, edite `FOOTER_HTML` e `LICENSE_URL` em `src/main.js`.

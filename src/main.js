@@ -169,8 +169,13 @@ const STORAGE_INFO = `
   </div>`;
 
 // ───────────────────────── Telas ─────────────────────────
-// Rodapé exibido em todas as telas (fora da partida em 3D).
-const FOOTER_HTML = `<footer class="site-footer">Todos os direitos reservados © <a href="https://www.linkedin.com/in/marinamicas/" target="_blank" rel="noopener noreferrer">Marina Micas Jardim</a> 2026</footer>`;
+// Rodapé exibido em todas as telas (fora da partida em 3D): selo da licença CC BY-NC-SA 4.0
+// (imagem local, funciona offline) com link para o LICENSE.md do repositório + crédito da autora.
+const LICENSE_URL = 'https://github.com/meusestudos/RPG-LP-Mundos/blob/main/LICENSE.md';
+const FOOTER_HTML = `<footer class="site-footer">
+  <a class="license-badge" href="${LICENSE_URL}" target="_blank" rel="license noopener noreferrer"><img src="${import.meta.env.BASE_URL}badges/license-cc-by-nc-sa-4.0.svg" alt="Licença: CC BY-NC-SA 4.0" width="168" height="20"></a>
+  <span>© 2026 Desenvolvido por <a href="https://www.linkedin.com/in/marinamicas/" target="_blank" rel="noopener noreferrer">Marina Micas Jardim</a>.</span>
+</footer>`;
 
 /** Troca a tela atual por uma nova (com rodapé) e anima a entrada dos blocos. */
 function screen(html, cls = '') {
@@ -753,7 +758,9 @@ function openAbout() {
        <li>As batalhas são problemas reais: laços infinitos, coerção de tipos, event loop, vazamentos de memória, condições de corrida e mais.</li>
        <li>Tudo fica salvo no aparelho, funciona offline e o jogo reabre onde você parou. Há ranking e histórico por jogador.</li>
      </ul>
-     <p class="small muted">Feito com Vite, Three.js, cannon-es, GSAP, Workbox e jsPDF.</p>`,
+     <p class="small muted">Feito com Vite, Three.js, cannon-es, GSAP, Workbox e jsPDF.</p>
+     <h4>Licença</h4>
+     <p class="small">© 2026 Marina Micas Jardim. Este projeto está licenciado sob a <a href="${LICENSE_URL}" target="_blank" rel="license noopener noreferrer">Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>: pode compartilhar e adaptar, dando os créditos, sem uso comercial e mantendo a mesma licença.</p>`,
     { wide: true }
   );
 }
