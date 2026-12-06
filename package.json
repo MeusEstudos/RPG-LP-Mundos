@@ -1,6 +1,8 @@
 {
   "name": "rpg-lp-mundos",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Marina Micas Jardim",
   "version": "1.0.0",
   "description": "RPG 3D educacional (PWA offline-first) em que linguagens de programação são personagens.",
   "type": "module",

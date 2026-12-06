@@ -63,7 +63,7 @@ Em linguagem simples (a mesma explicação aparece no app: tela inicial › "Ond
 ├── index.html                  # HTML de entrada (título, meta de compartilhamento Open Graph/Twitter, favicon)
 ├── vite.config.js              # base path do GitHub Pages + PWA (manifest.json e sw.js)
 ├── package.json                # dependências e scripts (dev, build, preview, icons)
-├── LICENSE                     # licença MIT
+├── LICENSE                     # aviso de direitos autorais (todos os direitos reservados)
 ├── public/                     # copiado como está para a raiz do site publicado
 │   ├── favicon.svg             # emblema D20 low-poly + </>
 │   ├── thumbnail.svg           # capa de compartilhamento 1200x630 (fonte vetorial editável)
@@ -198,6 +198,6 @@ No console do navegador, `window.__RPG__` dá acesso ao Mestre (`gm`), ao estado
 
 ## Licença e créditos
 
-Código sob licença MIT. Veja [LICENSE](LICENSE).
+Todos os direitos reservados. Este projeto **não** é de código aberto: copiar, modificar, distribuir ou criar obras derivadas exige autorização prévia e por escrito da autora. Veja [LICENSE](LICENSE).
 
 Todos os direitos reservados © [Marina Micas Jardim](https://www.linkedin.com/in/marinamicas/) 2026
