@@ -1,5 +1,3 @@
-# RPG Linguagem de Programas
-
 [![Capa do RPG Linguagem de Programas: montanhas e pinheiros low-poly, um dado D20 com o símbolo de código e o título do jogo](public/og-image.png)](https://meusestudos.github.io/RPG-LP-Mundos/)
 
 Um universo em que as linguagens de programação são personagens. Cada uma tem personalidade, habilidades, forças e fraquezas inspiradas nas suas características técnicas e nos seus usos reais. As batalhas são problemas de verdade do mundo da programação, e só avança quem aprende, entende o código e resolve o desafio.
