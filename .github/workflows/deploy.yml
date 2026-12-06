@@ -1,3 +1,5 @@
+# Build e publicação automática no GitHub Pages a cada push na branch main.
+# O base path vem do nome do repositório (ex.: /RPG-LP-Mundos/).
 name: Deploy no GitHub Pages
 
 on:

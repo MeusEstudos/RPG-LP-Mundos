@@ -1,3 +1,6 @@
+// Ponto de entrada do jogo: telas (início, perfis, personagens, mapas), HUD, batalha,
+// Diário de Bordo, ranking, conclusão com certificado, salvar/retomar e registro do PWA.
+// O mundo 3D (src/world/World.js) só é carregado quando a pessoa vai jogar.
 import './styles/main.css';
 import gsap from 'gsap';
 import { registerSW } from 'virtual:pwa-register';
@@ -166,9 +169,13 @@ const STORAGE_INFO = `
   </div>`;
 
 // ───────────────────────── Telas ─────────────────────────
+// Rodapé exibido em todas as telas (fora da partida em 3D).
+const FOOTER_HTML = `<footer class="site-footer">Todos os direitos reservados © <a href="https://www.linkedin.com/in/marinamicas/" target="_blank" rel="noopener noreferrer">Marina Micas Jardim</a> 2026</footer>`;
+
+/** Troca a tela atual por uma nova (com rodapé) e anima a entrada dos blocos. */
 function screen(html, cls = '') {
   app.innerHTML = '';
-  const s = el(`<main class="screen ${cls}">${html}</main>`);
+  const s = el(`<main class="screen ${cls}">${html}${FOOTER_HTML}</main>`);
   app.appendChild(s);
   gsap.fromTo(s.children, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.06, ease: 'power2.out' });
   return s;

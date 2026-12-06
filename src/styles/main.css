@@ -1,3 +1,4 @@
+/* Estilos do jogo: variáveis de cor, telas, fichas, modais, HUD, batalha, diário, Grimório, perfis e ranking. */
 :root {
   --ink: #1b1640;
   --bg: #0d0b1e;
@@ -84,6 +85,12 @@ kbd { font-family: var(--mono); background: #2a2257; border: 1px solid var(--lin
 .cast svg { width: 120px; height: 140px; border-radius: 14px; border: 3px solid var(--c); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); transition: transform 0.2s; }
 .cast:hover svg { transform: translateY(-6px) rotate(-2deg); }
 .credits { color: var(--muted); font-size: 0.85rem; margin-top: auto; }
+/* Rodapé de direitos autorais (todas as telas) */
+.site-footer { position: relative; max-width: 1200px; margin: 2rem auto 0; padding-top: 0.8rem; text-align: center; color: var(--muted); font-size: 0.8rem; }
+.title-screen .site-footer { margin-top: 0; }
+.screen:has(.loading) .site-footer { display: none; }
+.site-footer a { color: var(--mint); text-decoration: none; font-weight: 700; }
+.site-footer a:hover, .site-footer a:focus-visible { text-decoration: underline; }
 @keyframes float { 50% { transform: translateY(-8px) rotate(3deg); } }
 
 /* Fichas */

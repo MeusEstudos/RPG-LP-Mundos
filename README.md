@@ -1,8 +1,10 @@
 # RPG Linguagem de Programas
 
+[![Capa do RPG Linguagem de Programas: montanhas e pinheiros low-poly, um dado D20 com o símbolo de código e o título do jogo](public/og-image.png)](https://meusestudos.github.io/RPG-LP-Mundos/)
+
 Um universo em que as linguagens de programação são personagens. Cada uma tem personalidade, habilidades, forças e fraquezas inspiradas nas suas características técnicas e nos seus usos reais. As batalhas são problemas de verdade do mundo da programação, e só avança quem aprende, entende o código e resolve o desafio.
 
-**Jogar:** https://meusestudos.github.io/RPG-LP-Mundos/
+**Jogar:** https://meusestudos.github.io/RPG-LP-Mundos/ · **Repositório:** [meusestudos/RPG-LP-Mundos](https://github.com/meusestudos/RPG-LP-Mundos)
 
 PWA de RPG 3D low-poly, **offline-first**, feito para arte-educação em programação. Um projeto **Arte & Tecnologia**.
 
@@ -27,6 +29,7 @@ PWA de RPG 3D low-poly, **offline-first**, feito para arte-educação em program
 - **Perfil infantil (até 15 anos)**: perguntas próprias (`kidsChallenges`) com explicações passo a passo e analogias do dia a dia, fichas de personagem em linguagem simples, dicas automáticas e bugs mais fracos.
 - **Perguntas únicas**: cada pergunta aparece uma só vez por partida (3 por batalha, 84 no total entre os dois perfis). Se as perguntas acabam antes do inimigo cair, ele recua e a pessoa segue em frente; ninguém perde a partida.
 - **Retomar de onde parou**: o jogo salva a tela e a partida (posição, inimigos, cubos, pontos) e reabre no mesmo lugar. Sair pelo botão voltar, fechar a aba ou encerrar uma partida pede confirmação.
+- **Pontuação**: acerto 100 pts + bônus de sequência (20 por acerto seguido, até +100), dica pedida −25, cubo de dados 30, bug derrotado 150 (60 se ele recuar), poção do Mestre −50 e campanha concluída 300 + 2× a taxa de acerto. Os valores ficam em `POINTS`, no topo de `src/engine/gameMaster.js`.
 - **PWA**: manifest, service worker (Workbox) com precache de todos os scripts e assets, instalável e 100% offline após o primeiro acesso.
 
 ## Onde os dados ficam salvos
@@ -40,6 +43,9 @@ Tudo o que é cadastrado no jogo fica salvo **somente no aparelho de quem joga**
 | Histórico de partidas (base do ranking) | `rpg-ldp:history` |
 | Roteiros criados ou importados no Grimório do Mestre | `rpg-ldp:custom-campaigns` |
 | Última tela aberta (tela inicial ou perfil) | `rpg-ldp:last-screen` |
+| (legado) Nome único da primeira versão, migrado para um perfil e depois ignorado | `rpg-ldp:name` |
+
+As chaves estão definidas em `src/engine/profiles.js` (`PROFILES_KEY`, `HISTORY_KEY`, `SAVE_PREFIX`), `src/engine/campaigns.js` (`STORAGE_KEY`) e `src/main.js` (`LAST_SCREEN_KEY`). **Não mude o prefixo `rpg-ldp:`** sem criar uma migração, senão os dados já salvos nos aparelhos deixam de ser encontrados.
 
 Em linguagem simples (a mesma explicação aparece no app: tela inicial › "Onde meus dados ficam?", na criação de jogador, no ranking e em "Sobre o projeto"):
 
@@ -54,37 +60,40 @@ Em linguagem simples (a mesma explicação aparece no app: tela inicial › "Ond
 ## Estrutura de pastas
 
 ```
-├── index.html                  # HTML de entrada (meta OG, favicon)
+├── index.html                  # HTML de entrada (título, meta de compartilhamento Open Graph/Twitter, favicon)
 ├── vite.config.js              # base path do GitHub Pages + PWA (manifest.json e sw.js)
-├── public/
+├── package.json                # dependências e scripts (dev, build, preview, icons)
+├── LICENSE                     # licença MIT
+├── public/                     # copiado como está para a raiz do site publicado
 │   ├── favicon.svg             # emblema D20 low-poly + </>
-│   ├── thumbnail.svg           # capa Open Graph 1200x630 (vetorial)
-│   ├── og-image.png            # capa rasterizada para redes sociais
-│   ├── apple-touch-icon.png
+│   ├── thumbnail.svg           # capa de compartilhamento 1200x630 (fonte vetorial editável)
+│   ├── og-image.png            # capa rasterizada usada nas redes sociais (gerada do SVG)
+│   ├── apple-touch-icon.png    # ícone da tela inicial no iPhone/iPad
 │   └── icons/                  # ícones PWA 192, 512 e maskable
 ├── scripts/generate-icons.mjs  # regenera os PNGs a partir dos SVGs (Playwright)
 ├── src/
-│   ├── main.js                 # telas, HUD, batalha, diário, conclusão
+│   ├── main.js                 # ponto de entrada: telas, HUD, batalha, diário, ranking, conclusão, rodapé, salvar/retomar
 │   ├── data/
-│   │   ├── characters.js       # fichas, forças, fraquezas e habilidades
-│   │   ├── maps.js             # metadados dos mapas
-│   │   ├── project.js          # resumo + ESPAÇO RESERVADO do portfólio
-│   │   └── campaigns/*.json    # Roteiros do Mestre oficiais
+│   │   ├── characters.js       # fichas (técnica e infantil), forças, fraquezas e habilidades
+│   │   ├── maps.js             # metadados dos mapas (nome, nível, descrição, cores)
+│   │   ├── project.js          # resumo + ESPAÇO RESERVADO do texto do portfólio
+│   │   └── campaigns/*.json    # Roteiros do Mestre oficiais (um por mapa)
 │   ├── engine/
-│   │   ├── gameMaster.js       # narração, dificuldade adaptativa, diário, progresso
-│   │   ├── battle.js           # motor de batalha por turnos
-│   │   └── campaigns.js        # carregar, validar, importar e salvar roteiros
+│   │   ├── gameMaster.js       # narração, dificuldade adaptativa, pontos, diário, salvar/retomar
+│   │   ├── battle.js           # motor de batalha por turnos (forças e fraquezas aplicadas aqui)
+│   │   ├── campaigns.js        # carregar, validar, importar e salvar roteiros
+│   │   └── profiles.js         # perfis, partida salva por perfil, histórico e ranking
 │   ├── world/
 │   │   ├── World.js            # cena, física, câmera GSAP, gatilhos
 │   │   ├── maps.js             # construção dos 3 mapas
 │   │   ├── props.js            # pinheiros, cubos, inimigos, portal, avatares
 │   │   └── input.js            # teclado, mouse e toque
 │   ├── ui/
-│   │   ├── portraits.js        # ilustrações SVG estilo mangá
+│   │   ├── portraits.js        # ilustrações SVG estilo mangá (personagens, bugs e Mestre)
 │   │   ├── grimoire.js         # Grimório do Mestre
 │   │   ├── certificate.js      # certificado em PDF
-│   │   └── dom.js              # modais, toasts, destaque de código
-│   └── styles/main.css
+│   │   └── dom.js              # modais, toasts, escape de HTML, destaque de código
+│   └── styles/main.css         # todo o visual (cores em variáveis no topo, em :root)
 └── .github/workflows/deploy.yml # build + deploy automático no GitHub Pages
 ```
 
@@ -146,6 +155,35 @@ No jogo, abra **Grimório do Mestre** e use o formulário ou importe um `.json`.
 - `shape`: `golem`, `ghost`, `hydra`, `fairy` ou `kraken`.
 - `tag` ativa forças e fraquezas: `logic`, `readability`, `types`, `performance`, `data`, `async`, `web`, `dom`, `memory`, `concurrency`.
 - `answer` é o índice (a partir de 0) da alternativa correta. As alternativas são embaralhadas no jogo.
+- Campos opcionais de cada encontro: `id`, `kidsChallenges` (mesmo formato de `challenges`, usado no perfil infantil; sem ele, crianças recebem as perguntas técnicas) e `lesson.kidsPractice` (explicação simples no Diário).
+- Campos opcionais do roteiro: `id`, `level`, `author`, `description`, `version` e `skills`. A validação completa, com mensagens de erro em português, está em `validateCampaign` (`src/engine/campaigns.js`).
+- Cada pergunta aparece uma vez por partida, então coloque **pelo menos 3 desafios por encontro** (os roteiros oficiais têm 3 técnicos e 3 infantis).
+
+## Manutenção manual
+
+Guia rápido de onde mexer para as alterações mais comuns. Depois de qualquer mudança, rode `npm run build` para conferir se nada quebrou e faça o push na `main` para publicar.
+
+| Quero mudar... | Onde |
+| --- | --- |
+| Perguntas, falas do Mestre, inimigos e lições dos mapas oficiais | `src/data/campaigns/*.json` (mesmo formato do Grimório; perguntas infantis em `kidsChallenges`) |
+| Fichas, forças e fraquezas dos personagens | textos em `src/data/characters.js`; o efeito real de cada força/fraqueza está em `src/engine/battle.js` |
+| Nome, nível e descrição dos mapas | `src/data/maps.js` (a geometria 3D fica em `src/world/maps.js`) |
+| Pontos e regras de dificuldade | `POINTS` e `onTurn` em `src/engine/gameMaster.js` |
+| Textos das telas, rodapé e "Onde meus dados ficam?" | `src/main.js` (rodapé em `FOOTER_HTML`, perto da função `screen`) |
+| Cores e visual | variáveis em `:root`, no topo de `src/styles/main.css` |
+| Texto oficial do portfólio na tela "Sobre o projeto" | `PORTFOLIO_DESCRIPTION` em `src/data/project.js` |
+| Nome e descrição do app instalado (PWA) | `manifest` em `vite.config.js` |
+
+### Imagem de compartilhamento (thumbnail)
+
+- A capa que aparece ao compartilhar o link (WhatsApp, LinkedIn, redes sociais) é `public/og-image.png`, 1200x630, declarada em `index.html` nas tags `og:image` e `twitter:image`.
+- Para mudar a arte, edite `public/thumbnail.svg` e rode `npm run icons` (precisa do Playwright: `npm install --no-save playwright && npx playwright install chromium`). O script também regenera os ícones do PWA a partir de `public/favicon.svg`.
+- As URLs dessas tags precisam ser **absolutas** (com `https://...`). Se o repositório mudar de nome, atualize `og:url`, `og:image`, `twitter:image` e `canonical` em `index.html`, o base path em `vite.config.js` e os links deste README.
+- As redes guardam a capa em cache. Depois de trocar a imagem, force a atualização em [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) ou [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/).
+
+### Depuração
+
+No console do navegador, `window.__RPG__` dá acesso ao Mestre (`gm`), ao estado das telas (`state`) e ao mundo 3D (`world`). Para começar do zero, limpe as chaves `rpg-ldp:*` em **DevTools › Application › Local Storage**.
 
 ## Controles
 
@@ -158,6 +196,8 @@ No jogo, abra **Grimório do Mestre** e use o formulário ou importe um `.json`.
 
 [Vite](https://vite.dev) · [Three.js](https://threejs.org) · [cannon-es](https://github.com/pmndrs/cannon-es) · [GSAP](https://gsap.com) · [vite-plugin-pwa / Workbox](https://vite-pwa-org.netlify.app) · [jsPDF](https://github.com/parallax/jsPDF)
 
-## Licença
+## Licença e créditos
 
-MIT. Veja [LICENSE](LICENSE).
+Código sob licença MIT. Veja [LICENSE](LICENSE).
+
+Todos os direitos reservados © [Marina Micas Jardim](https://www.linkedin.com/in/marinamicas/) 2026
